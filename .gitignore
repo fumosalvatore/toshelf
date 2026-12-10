@@ -1,0 +1,11 @@
+# macOS
+.DS_Store
+
+# Xcode – dati utente e build
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+
+# Segreti (chiave Google Books)
+Config/Secrets.xcconfig
