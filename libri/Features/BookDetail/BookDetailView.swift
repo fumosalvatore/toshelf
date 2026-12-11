@@ -111,7 +111,7 @@ struct BookDetailView: View {
                 .font(.title3.weight(.semibold))
                 .frame(maxWidth: .infinity, minHeight: 56)
         }
-        .buttonStyle(.bordered)
+        .glassButton()
         .accessibilityHint("Sposta il libro su un altro scaffale")
         .onChange(of: book.shelf) { _, newShelf in
             guard let newShelf else { return }
@@ -129,7 +129,7 @@ struct BookDetailView: View {
                 .font(.title3.weight(.semibold))
                 .frame(maxWidth: .infinity, minHeight: 56)
         }
-        .buttonStyle(.borderedProminent)
+        .glassButton(prominent: true)
         // Rosso scuro: il testo bianco ha contrasto 6,5:1 (il rosso di sistema
         // arriva a circa 3,5:1, troppo poco per chi vede poco).
         .tint(Color(hex: 0xB3261E))

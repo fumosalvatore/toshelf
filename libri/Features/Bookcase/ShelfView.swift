@@ -96,23 +96,42 @@ private struct ShelfLabel: View {
                 Button("Rinomina", systemImage: "pencil", action: onRename)
                 Button("Elimina scaffale", systemImage: "trash", role: .destructive, action: onDelete)
             } label: {
-                Image(systemName: "ellipsis.circle.fill")
-                    .font(.title)
+                Image(systemName: "ellipsis")
+                    .font(.title2.weight(.bold))
                     .frame(minWidth: 44, minHeight: 44)
+                    .glassBackground(in: .circle, interactive: true, fallback: .clear)
             }
             .accessibilityLabel("Opzioni dello scaffale \(name)")
         }
         .foregroundStyle(theme.labelText)
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .background(theme.labelBackground, in: .rect(cornerRadius: 6))
-        .overlay {
-            RoundedRectangle(cornerRadius: 6)
-                .strokeBorder(theme.labelText, lineWidth: theme.isHighContrast ? 3 : 1)
-        }
+        .modifier(LabelPlate(theme: theme))
         .padding(10)
         .frame(maxWidth: .infinity)
         .background(theme.plankFront)
+    }
+}
+
+/// Il fondo della targhetta: vetro color crema; con "Aumenta contrasto"
+/// resta pieno (giallo con bordo spesso), che si legge meglio.
+private struct LabelPlate: ViewModifier {
+    let theme: ShelfTheme
+
+    func body(content: Content) -> some View {
+        if theme.isHighContrast {
+            content
+                .background(theme.labelBackground, in: .rect(cornerRadius: 12))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 12).strokeBorder(theme.labelText, lineWidth: 3)
+                }
+        } else {
+            content.glassBackground(
+                in: .rect(cornerRadius: 16),
+                tint: theme.labelBackground,
+                fallback: theme.labelBackground
+            )
+        }
     }
 }
 
@@ -181,7 +200,7 @@ private struct AddToShelfButton: View {
                 .font(.system(size: size * 0.45, weight: .bold))
                 .foregroundStyle(theme.addSymbol)
                 .frame(width: size, height: size)
-                .background(theme.addFill, in: .circle)
+                .glassBackground(in: .circle, tint: theme.addFill, interactive: true, fallback: theme.addFill)
                 // L'anello chiaro stacca il pulsante dal legno scuro.
                 .overlay(Circle().strokeBorder(theme.addRing, lineWidth: 3))
         }

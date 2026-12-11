@@ -33,19 +33,24 @@ struct BookcaseView: View {
         NavigationStack {
             content
                 .navigationTitle("Libreria")
+                // Titolo grande sulla stessa riga del pulsante "Nuovo scaffale".
+                .toolbarTitleDisplayMode(.inlineLarge)
                 .searchable(
                     text: $searchText,
                     placement: .navigationBarDrawer(displayMode: .always),
                     prompt: Text("Tutti i libri: \(allBooks.count)")
                 )
                 .toolbar {
-                    // Testo e non solo un'icona: più facile da capire per chi vede poco.
-                    Button {
-                        shelfNameDraft = ""
-                        isCreatingShelf = true
-                    } label: {
-                        Text("Nuovo scaffale")
-                            .font(.headline)
+                    ToolbarItem(placement: .primaryAction) {
+                        // Testo e non solo un'icona: più facile da capire per chi vede poco.
+                        Button {
+                            shelfNameDraft = ""
+                            isCreatingShelf = true
+                        } label: {
+                            Text("Nuovo scaffale")
+                                .font(.headline)
+                        }
+                        .glassButton(prominent: true)
                     }
                 }
                 .task { prepareShelves() }
@@ -99,7 +104,7 @@ struct BookcaseView: View {
                     shelfNameDraft = ""
                     isCreatingShelf = true
                 }
-                .buttonStyle(.borderedProminent)
+                .glassButton(prominent: true)
                 .controlSize(.large)
             }
         } else if visible.isEmpty {

@@ -42,6 +42,7 @@ struct AddBookView: View {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Fine") { dismiss() }
                             .font(.headline)
+                            .glassButton(prominent: true)
                     }
                 }
         }
@@ -69,7 +70,7 @@ struct AddBookView: View {
                 Text(failure.message)
             } actions: {
                 Button("Riprova") { viewModel.retry() }
-                    .buttonStyle(.borderedProminent)
+                    .glassButton(prominent: true)
                     .controlSize(.large)
             }
         case .results(let books):
