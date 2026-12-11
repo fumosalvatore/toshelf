@@ -8,4 +8,4 @@ DerivedData/
 build/
 
 # Segreti (chiave Google Books)
-Config/Secrets.xcconfig
+libri/Config/Secrets.plist
