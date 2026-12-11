@@ -144,13 +144,12 @@ struct CoverTile: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            AsyncImage(url: book.coverURL) { phase in
-                if let image = phase.image {
-                    image.resizable().scaledToFill()
-                } else {
-                    TitleCover(title: book.title)
-                }
+        Button {
+            Haptics.tap()
+            action()
+        } label: {
+            CoverImage(name: book.coverImage) {
+                TitleCover(title: book.title)
             }
             .frame(width: height * 0.66, height: height)
             .clipShape(.rect(cornerRadius: 3))

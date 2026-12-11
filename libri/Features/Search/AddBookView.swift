@@ -1,8 +1,8 @@
 import SwiftData
 import SwiftUI
 
-/// Pannello che si apre con il + di uno scaffale: cerca su Google Books e
-/// aggiunge il libro a quello scaffale con un tocco. Resta aperto, così si
+/// Pannello che si apre con il + di uno scaffale: mostra i libri del catalogo
+/// e aggiunge quello scelto allo scaffale con un tocco. Resta aperto, così si
 /// possono aggiungere più libri di seguito; "Fine" lo chiude.
 struct AddBookView: View {
     let shelf: Shelf
@@ -10,13 +10,14 @@ struct AddBookView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Query private var savedBooks: [SavedBook]
-    @State private var viewModel: SearchViewModel
+    @State private var searchText = ""
 
-    init(shelf: Shelf, service: any BookSearchService = GoogleBooksService.live, initialQuery: String = "") {
-        self.shelf = shelf
-        let viewModel = SearchViewModel(service: service)
-        viewModel.query = initialQuery
-        _viewModel = State(initialValue: viewModel)
+    private var trimmedSearch: String {
+        searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var visibleBooks: [Book] {
+        trimmedSearch.isEmpty ? Book.catalog : Book.catalog.filter { $0.matches(trimmedSearch) }
     }
 
     var body: some View {
@@ -25,19 +26,12 @@ struct AddBookView: View {
                 .navigationTitle("Aggiungi a \(shelf.name)")
                 .navigationBarTitleDisplayMode(.inline)
                 .searchable(
-                    text: $viewModel.query,
+                    text: $searchText,
                     placement: .navigationBarDrawer(displayMode: .always),
                     prompt: Text("Titolo, autore o ISBN")
                 )
-                .searchScopes($viewModel.scope, activation: .onSearchPresentation) {
-                    ForEach(SearchScope.allCases) { scope in
-                        Text(scope.title).tag(scope)
-                    }
-                }
                 .autocorrectionDisabled()
-                .task(id: viewModel.request) {
-                    await viewModel.search()
-                }
+                .task(id: trimmedSearch) { await announceResults() }
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Fine") { dismiss() }
@@ -50,30 +44,16 @@ struct AddBookView: View {
 
     @ViewBuilder
     private var content: some View {
-        switch viewModel.state {
-        case .idle:
+        let books = visibleBooks
+        if Book.catalog.isEmpty {
             ContentUnavailableView(
-                "Cerca un libro",
-                systemImage: "magnifyingglass",
-                description: Text("Scrivi un titolo, un autore o un codice ISBN.")
+                "Catalogo vuoto",
+                systemImage: "books.vertical",
+                description: Text("Non ci sono ancora libri da aggiungere.")
             )
-        case .loading:
-            ProgressView("Ricerca in corso…")
-                .controlSize(.large)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-        case .noResults:
-            ContentUnavailableView.search(text: viewModel.trimmedQuery)
-        case .failed(let failure):
-            ContentUnavailableView {
-                Label(failure.title, systemImage: failure.systemImage)
-            } description: {
-                Text(failure.message)
-            } actions: {
-                Button("Riprova") { viewModel.retry() }
-                    .glassButton(prominent: true)
-                    .controlSize(.large)
-            }
-        case .results(let books):
+        } else if books.isEmpty {
+            ContentUnavailableView.search(text: trimmedSearch)
+        } else {
             resultsList(books)
         }
     }
@@ -91,12 +71,26 @@ struct AddBookView: View {
                     }
                 }
             } header: {
-                Text(books.count == 1 ? "1 risultato" : "\(books.count) risultati")
+                Text(books.count == 1 ? "1 libro" : "\(books.count) libri")
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
             }
         }
         .listStyle(.plain)
+    }
+
+    /// Dice a VoiceOver quanti libri corrispondono, quando smetti di scrivere.
+    private func announceResults() async {
+        guard !trimmedSearch.isEmpty else { return }
+        do {
+            try await Task.sleep(for: .milliseconds(700))
+        } catch {
+            return
+        }
+        let count = visibleBooks.count
+        Announcer.announce(count == 0
+                           ? "Nessun libro trovato"
+                           : (count == 1 ? "1 libro trovato" : "\(count) libri trovati"))
     }
 
     private func add(_ book: Book, existing: SavedBook?) {
@@ -115,16 +109,9 @@ struct AddBookView: View {
     }
 }
 
-#Preview("Risultati") {
+#Preview {
     let container = PreviewData.container
     let shelf = try! container.mainContext.fetch(FetchDescriptor<Shelf>()).first!
-    return AddBookView(shelf: shelf, service: PreviewBookService(), initialQuery: "Calvino")
-        .modelContainer(container)
-}
-
-#Preview("Errore") {
-    let container = PreviewData.container
-    let shelf = try! container.mainContext.fetch(FetchDescriptor<Shelf>()).first!
-    return AddBookView(shelf: shelf, service: PreviewBookService(failure: BookSearchError.rateLimited), initialQuery: "Calvino")
+    return AddBookView(shelf: shelf)
         .modelContainer(container)
 }

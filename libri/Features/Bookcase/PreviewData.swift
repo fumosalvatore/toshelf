@@ -12,7 +12,7 @@ enum PreviewData {
         let read = Shelf(name: "Letti", order: 1)
         context.insert(toRead)
         context.insert(read)
-        for (index, book) in Book.samples.enumerated() {
+        for (index, book) in Book.catalog.enumerated() {
             let saved = SavedBook(book: book)
             context.insert(saved)
             saved.shelf = index == 0 ? read : toRead

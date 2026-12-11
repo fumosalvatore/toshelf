@@ -19,7 +19,7 @@ struct BookRow: View {
                 : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
 
             layout {
-                BookCover(url: book.coverURL)
+                BookCover(imageName: book.coverImage)
                 BookInfo(book: book)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 status
@@ -82,7 +82,7 @@ struct BookInfo: View {
 /// Copertina decorativa: VoiceOver la salta, perché titolo e autori sono già
 /// nell'etichetta della riga.
 struct BookCover: View {
-    let url: URL?
+    let imageName: String?
 
     /// Cresce con la dimensione del testo, ma con un limite.
     @ScaledMetric(relativeTo: .body) private var scaledWidth: CGFloat = 50
@@ -91,15 +91,11 @@ struct BookCover: View {
     private var width: CGFloat { min(scaledWidth, 110) }
 
     var body: some View {
-        AsyncImage(url: url) { phase in
-            if let image = phase.image {
-                image.resizable().scaledToFill()
-            } else {
-                ZStack {
-                    Rectangle().fill(.quaternary)
-                    Image(systemName: "book.closed")
-                        .foregroundStyle(.secondary)
-                }
+        CoverImage(name: imageName) {
+            ZStack {
+                Rectangle().fill(.quaternary)
+                Image(systemName: "book.closed")
+                    .foregroundStyle(.secondary)
             }
         }
         .frame(width: width, height: width * 1.5)
@@ -118,17 +114,17 @@ struct BookCover: View {
 
 #Preview {
     List {
-        BookRow(book: Book.samples[0], isSaved: false) {}
-        BookRow(book: Book.samples[1], isSaved: true) {}
-        BookRow(book: Book.samples[2], isSaved: false) {}
+        BookRow(book: Book.catalog[0], isSaved: false) {}
+        BookRow(book: Book.catalog[1], isSaved: true) {}
+        BookRow(book: Book.catalog[2], isSaved: false) {}
     }
     .listStyle(.plain)
 }
 
 #Preview("Testo molto grande") {
     List {
-        BookRow(book: Book.samples[0], isSaved: false) {}
-        BookRow(book: Book.samples[1], isSaved: true) {}
+        BookRow(book: Book.catalog[0], isSaved: false) {}
+        BookRow(book: Book.catalog[1], isSaved: true) {}
     }
     .listStyle(.plain)
     .environment(\.dynamicTypeSize, .accessibility3)

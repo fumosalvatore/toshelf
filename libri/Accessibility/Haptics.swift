@@ -1,7 +1,7 @@
 import UIKit
 
 /// Feedback aptico chiamato direttamente nel punto in cui succede l'azione
-/// (il tocco su "aggiungi", l'errore, l'eliminazione), invece di dipendere da
+/// (il tocco su "aggiungi", l'eliminazione), invece di dipendere da
 /// un valore che cambia nella view: così parte sempre, e subito.
 ///
 /// Nota: il simulatore non vibra mai. Il feedback si sente solo su un iPhone
@@ -17,9 +17,9 @@ enum Haptics {
         UINotificationFeedbackGenerator().notificationOccurred(.warning)
     }
 
-    /// Ricerca non riuscita.
-    static func error() {
-        UINotificationFeedbackGenerator().notificationOccurred(.error)
+    /// Tocco su una copertina: un colpetto leggero mentre si apre la scheda.
+    static func tap() {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
     }
 
     /// Libro rimosso dalla libreria.

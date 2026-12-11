@@ -4,7 +4,7 @@ import SwiftUI
 /// Schermata principale: la libreria con gli scaffali uno sotto l'altro.
 ///
 /// - La barra in alto filtra i libri che hai già e ti dice quanti sono.
-/// - Il + di ogni scaffale apre la ricerca su Google Books per aggiungere libri lì.
+/// - Il + di ogni scaffale apre il catalogo per aggiungere libri lì.
 /// - Toccando una copertina si apre la scheda ingrandita del libro.
 struct BookcaseView: View {
     @Environment(\.modelContext) private var modelContext

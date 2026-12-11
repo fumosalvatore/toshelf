@@ -50,18 +50,14 @@ struct BookDetailView: View {
     }
 
     private var cover: some View {
-        AsyncImage(url: book.coverURL) { phase in
-            if let image = phase.image {
-                image.resizable().scaledToFit()
-            } else {
-                ZStack {
-                    Color(hex: 0xFFF8E7)
-                    Image(systemName: "book.closed")
-                        .font(.system(size: 80))
-                        .foregroundStyle(Color(hex: 0x1A1A1A))
-                }
-                .aspectRatio(2 / 3, contentMode: .fit)
+        CoverImage(name: book.coverImage, contentMode: .fit) {
+            ZStack {
+                Color(hex: 0xFFF8E7)
+                Image(systemName: "book.closed")
+                    .font(.system(size: 80))
+                    .foregroundStyle(Color(hex: 0x1A1A1A))
             }
+            .aspectRatio(2 / 3, contentMode: .fit)
         }
         .frame(maxWidth: 340)
         .clipShape(.rect(cornerRadius: 8))

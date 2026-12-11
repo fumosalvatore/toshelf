@@ -1,22 +1,20 @@
 import Foundation
 
-/// Un libro trovato con la ricerca.
-///
-/// È il modello di dominio dell'app: il servizio di Google Books converte il
-/// suo JSON in `Book`, così il resto dell'app non dipende dal formato dell'API.
+/// Un libro del catalogo.
 ///
 /// Solo `title` è obbligatorio. Gli altri campi restano `nil` quando mancano:
 /// è l'interfaccia a decidere come mostrarli (o ometterli), così VoiceOver non
 /// legge mai valori finti come "0 pagine".
-nonisolated struct Book: Identifiable, Hashable, Codable, Sendable {
-    /// ID del volume su Google Books.
+nonisolated struct Book: Identifiable, Hashable, Sendable {
+    /// Identificativo unico nel catalogo, per esempio "nome-della-rosa".
     let id: String
     let title: String
     let authors: [String]
     let isbn13: String?
     let isbn10: String?
     let pageCount: Int?
-    let coverURL: URL?
+    /// Nome dell'immagine della copertina in Assets.xcassets.
+    let coverImage: String?
 
     init(
         id: String,
@@ -25,7 +23,7 @@ nonisolated struct Book: Identifiable, Hashable, Codable, Sendable {
         isbn13: String? = nil,
         isbn10: String? = nil,
         pageCount: Int? = nil,
-        coverURL: URL? = nil
+        coverImage: String? = nil
     ) {
         self.id = id
         self.title = title
@@ -33,11 +31,10 @@ nonisolated struct Book: Identifiable, Hashable, Codable, Sendable {
         self.isbn13 = isbn13
         self.isbn10 = isbn10
         self.pageCount = pageCount
-        self.coverURL = coverURL
+        self.coverImage = coverImage
     }
 
-    /// Chiave usata per evitare doppioni nella libreria: Google può avere più
-    /// volumi (con ID diversi) per la stessa edizione, ma l'ISBN è lo stesso.
+    /// Chiave usata per evitare doppioni nella libreria.
     var libraryKey: String { isbn13 ?? isbn10 ?? id }
 
     /// ISBN da mostrare: preferisce quello a 13 cifre.
@@ -62,44 +59,10 @@ nonisolated struct Book: Identifiable, Hashable, Codable, Sendable {
             .joined(separator: ", ")
     }
 
-    /// Normalizza un ISBN: toglie trattini e spazi e accetta solo 10 o 13 caratteri.
-    /// Restituisce `nil` se il testo non è un ISBN.
-    static func normalizedISBN(_ text: String) -> String? {
-        let cleaned = text.uppercased().filter { $0.isNumber || $0 == "X" }
-        let digitsOnly = text.filter { !$0.isWhitespace && $0 != "-" }
-        guard cleaned.count == digitsOnly.count else { return nil }
-        switch cleaned.count {
-        case 13 where cleaned.allSatisfy(\.isNumber):
-            return cleaned
-        case 10 where cleaned.dropLast().allSatisfy(\.isNumber):
-            return cleaned
-        default:
-            return nil
-        }
+    /// Vero se il titolo, un autore o l'ISBN contengono il testo cercato.
+    func matches(_ text: String) -> Bool {
+        title.localizedStandardContains(text)
+            || authors.contains { $0.localizedStandardContains(text) }
+            || (isbn ?? "").contains(text)
     }
-}
-
-extension Book {
-    /// Libri di esempio per le anteprime di Xcode.
-    nonisolated static let samples: [Book] = [
-        Book(
-            id: "sample-1",
-            title: "Il nome della rosa",
-            authors: ["Umberto Eco"],
-            isbn13: "9788845278600",
-            pageCount: 503
-        ),
-        Book(
-            id: "sample-2",
-            title: "Le città invisibili",
-            authors: ["Italo Calvino"],
-            isbn13: "9788804668237",
-            pageCount: 164
-        ),
-        Book(
-            id: "sample-3",
-            title: "Good Omens",
-            authors: ["Terry Pratchett", "Neil Gaiman"]
-        ),
-    ]
 }

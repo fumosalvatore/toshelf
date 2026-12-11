@@ -7,5 +7,3 @@ xcuserdata/
 DerivedData/
 build/
 
-# Segreti (chiave Google Books)
-libri/Config/Secrets.plist
