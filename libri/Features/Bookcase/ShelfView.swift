@@ -20,10 +20,10 @@ struct ShelfView: View {
     @State private var pressedIndex: Int?
     /// Altezza delle copertine: cresce con la dimensione del testo scelta in
     /// Impostazioni, così chi usa caratteri grandi vede anche libri più grandi.
-    @ScaledMetric(relativeTo: .body) private var scaledCoverHeight: CGFloat = 130
+    @ScaledMetric(relativeTo: .body) private var scaledCoverHeight: CGFloat = 120
 
     private var theme: ShelfTheme { ShelfTheme(colorScheme: colorScheme, contrast: contrast) }
-    private var coverHeight: CGFloat { min(scaledCoverHeight, 280) }
+    private var coverHeight: CGFloat { min(scaledCoverHeight, 240) }
     private let plankHeight: CGFloat = 26
     private let cornerRadius: CGFloat = 22
 
@@ -79,8 +79,8 @@ struct ShelfView: View {
             // al libro ingrandito dall'effetto "Dock".
             .scrollClipDisabled()
             .mask(Rectangle().padding(.top, -80))
-            // I libri affondano di poco nella mensola, così sembrano appoggiati.
-            .padding(.bottom, plankHeight - 6)
+            // I libri appoggiano esattamente sul bordo superiore della mensola.
+            .padding(.bottom, plankHeight)
         }
         .background {
             ZStack(alignment: .bottom) {
@@ -167,6 +167,11 @@ struct CoverTile: View {
     var onPressChange: (Bool) -> Void = { _ in }
     let action: () -> Void
 
+    /// Vero da quando il dito tocca la copertina a quando si alza o si sposta.
+    /// Un pulsante dentro una ScrollView segnala la pressione solo dopo un
+    /// attimo (per capire se stai scorrendo): questo gesto invece parte subito.
+    @GestureState private var isTouching = false
+
     var body: some View {
         Button {
             Haptics.tap()
@@ -187,25 +192,27 @@ struct CoverTile: View {
                     RoundedRectangle(cornerRadius: 3).strokeBorder(.primary, lineWidth: 2)
                 }
             }
-            .shadow(color: .black.opacity(0.18), radius: 4, x: 1, y: 3)
+            // Ombra verso l'alto a destra, sulla parete della scheda: così non
+            // finisce sopra il legno e non viene tagliata dalla mensola.
+            .shadow(color: .black.opacity(0.15), radius: 3, x: 2, y: -1)
             // Con "Inverti colori" le copertine restano come sono.
             .accessibilityIgnoresInvertColors()
         }
-        .buttonStyle(PressReportingStyle(onPressChange: onPressChange))
+        .buttonStyle(.plain)
+        .simultaneousGesture(
+            // Durata lunghissima: non si completa mai, serve solo a sapere
+            // quando il dito è appoggiato. Se il dito si sposta (scorrimento)
+            // il gesto si annulla e il libro torna normale.
+            LongPressGesture(minimumDuration: 60, maximumDistance: 12)
+                .updating($isTouching) { touching, state, _ in
+                    state = touching
+                }
+        )
+        .onChange(of: isTouching) { _, touching in
+            onPressChange(touching)
+        }
         .accessibilityLabel(book.book.accessibilityDescription)
         .accessibilityHint("Opens the enlarged book card")
-    }
-}
-
-/// Stile senza decorazioni che dice quando il pulsante è premuto.
-private struct PressReportingStyle: ButtonStyle {
-    let onPressChange: (Bool) -> Void
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .onChange(of: configuration.isPressed) { _, pressed in
-                onPressChange(pressed)
-            }
     }
 }
 
