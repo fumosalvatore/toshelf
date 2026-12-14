@@ -24,6 +24,8 @@ struct BookcaseView: View {
     @State private var shelfToRename: Shelf?
     @State private var shelfToDelete: Shelf?
     @State private var shelfNameDraft = ""
+    /// Cresce a ogni scaffale creato: fa partire la vibrazione di conferma.
+    @State private var createdShelvesCount = 0
 
     private var trimmedSearch: String {
         searchText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -45,6 +47,7 @@ struct BookcaseView: View {
                 .toolbar {
                     ToolbarItem(placement: .primaryAction) {
                         Button {
+                            Haptics.tap()
                             shelfNameDraft = ""
                             isCreatingShelf = true
                         } label: {
@@ -54,6 +57,8 @@ struct BookcaseView: View {
                         .accessibilityLabel("New shelf")
                     }
                 }
+                // La vibrazione arriva dopo la chiusura dell'avviso, così non va persa.
+                .sensoryFeedback(.success, trigger: createdShelvesCount)
                 .task { prepareShelves() }
                 .task(id: trimmedSearch) { await announceSearchResults() }
                 .sheet(item: $shelfForAdding) { shelf in
@@ -203,7 +208,7 @@ struct BookcaseView: View {
         let order = (shelves.map(\.order).max() ?? -1) + 1
         modelContext.insert(Shelf(name: name, order: order))
         modelContext.persist()
-        Haptics.success()
+        createdShelvesCount += 1
         Announcer.announce("Shelf \(name) created", priority: .high)
     }
 
