@@ -172,11 +172,6 @@ struct CoverTile: View {
     var onPressChange: (Bool) -> Void = { _ in }
     let action: () -> Void
 
-    /// Vero da quando il dito tocca la copertina a quando si alza o si sposta.
-    /// Un pulsante dentro una ScrollView segnala la pressione solo dopo un
-    /// attimo (per capire se stai scorrendo): questo gesto invece parte subito.
-    @GestureState private var isTouching = false
-
     var body: some View {
         Button {
             Haptics.tap()
@@ -205,21 +200,87 @@ struct CoverTile: View {
             // Con "Inverti colori" le copertine restano come sono.
             .accessibilityIgnoresInvertColors()
         }
-        .buttonStyle(.plain)
-        .simultaneousGesture(
-            // Durata lunghissima: non si completa mai, serve solo a sapere
-            // quando il dito è appoggiato. Se il dito si sposta (scorrimento)
-            // il gesto si annulla e il libro torna normale.
-            LongPressGesture(minimumDuration: 60, maximumDistance: 12)
-                .updating($isTouching) { touching, state, _ in
-                    state = touching
-                }
-        )
-        .onChange(of: isTouching) { _, touching in
-            onPressChange(touching)
-        }
+        .buttonStyle(PressReportingStyle(onPressChange: onPressChange))
+        .touchDown(onPressChange)
         .accessibilityLabel(book.book.accessibilityDescription)
         .accessibilityHint("Opens the enlarged book card")
+    }
+}
+
+/// Stile senza decorazioni che dice quando il pulsante è premuto. Dentro una
+/// ScrollView la pressione arriva con un attimo di ritardo: su iOS 17 è
+/// l'unico segnale, da iOS 18 `touchDown` la anticipa.
+private struct PressReportingStyle: ButtonStyle {
+    let onPressChange: (Bool) -> Void
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .onChange(of: configuration.isPressed) { _, pressed in
+                onPressChange(pressed)
+            }
+    }
+}
+
+extension View {
+    /// Avvisa appena il dito tocca la vista (`true`) e quando si alza o
+    /// inizia a scorrere (`false`). Non blocca lo scorrimento né il tocco.
+    @ViewBuilder
+    func touchDown(_ onChange: @escaping (Bool) -> Void) -> some View {
+        if #available(iOS 18, *) {
+            gesture(TouchDownRecognizer(onChange: onChange))
+        } else {
+            self
+        }
+    }
+}
+
+/// Riconoscitore UIKit che parte al primo contatto e lavora insieme agli
+/// altri gesti: lo scorrimento della ScrollView e il tocco del pulsante
+/// continuano a funzionare. Un gesto SwiftUI qui bloccava lo scorrimento.
+@available(iOS 18, *)
+private struct TouchDownRecognizer: UIGestureRecognizerRepresentable {
+    let onChange: (Bool) -> Void
+    /// Oltre questa distanza il dito sta scorrendo, non premendo.
+    private let scrollThreshold: CGFloat = 10
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator {
+        Coordinator()
+    }
+
+    func makeUIGestureRecognizer(context: Context) -> UILongPressGestureRecognizer {
+        let recognizer = UILongPressGestureRecognizer()
+        recognizer.minimumPressDuration = 0
+        recognizer.cancelsTouchesInView = false
+        recognizer.delaysTouchesBegan = false
+        recognizer.delegate = context.coordinator
+        return recognizer
+    }
+
+    func handleUIGestureRecognizerAction(_ recognizer: UILongPressGestureRecognizer, context: Context) {
+        let location = recognizer.location(in: recognizer.view)
+        switch recognizer.state {
+        case .began:
+            context.coordinator.start = location
+            onChange(true)
+        case .changed:
+            let start = context.coordinator.start
+            if hypot(location.x - start.x, location.y - start.y) > scrollThreshold {
+                onChange(false)
+            }
+        default:
+            onChange(false)
+        }
+    }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        var start: CGPoint = .zero
+
+        func gestureRecognizer(
+            _ gestureRecognizer: UIGestureRecognizer,
+            shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer
+        ) -> Bool {
+            true
+        }
     }
 }
 
