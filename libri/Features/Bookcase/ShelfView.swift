@@ -127,8 +127,14 @@ private struct ShelfHeader: View {
             .accessibilityAddTraits(.isHeader)
 
             Menu {
-                Button("Rename", systemImage: "pencil", action: onRename)
-                Button("Delete Shelf", systemImage: "trash", role: .destructive, action: onDelete)
+                Button("Rename", systemImage: "pencil") {
+                    Haptics.tap()
+                    onRename()
+                }
+                Button("Delete Shelf", systemImage: "trash", role: .destructive) {
+                    Haptics.warning()
+                    onDelete()
+                }
             } label: {
                 Image(systemName: "ellipsis")
                     .font(.body.weight(.bold))
@@ -137,6 +143,8 @@ private struct ShelfHeader: View {
                     .background(Color(.systemGray5), in: .circle)
             }
             .tint(Color(.secondaryLabel))
+            // Il Menu non ha un'azione al tocco: il colpetto arriva da un tap simultaneo.
+            .simultaneousGesture(TapGesture().onEnded { Haptics.tap() })
             .accessibilityLabel("\(name) shelf options")
         }
         .padding(.horizontal, 20)
@@ -350,7 +358,10 @@ private struct AddBookTile: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        Button {
+            Haptics.tap()
+            action()
+        } label: {
             VStack(spacing: 6) {
                 Image(systemName: "plus")
                     .font(.system(size: height * 0.2, weight: .light))
