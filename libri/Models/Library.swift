@@ -1,6 +1,34 @@
 import Foundation
 import SwiftData
 
+/// Uno scaffale della libreria, con un nome scelto dall'utente
+/// ("Da leggere", "Letti", "Gialli"…).
+@Model
+final class Shelf {
+    var name: String
+    /// Posizione dall'alto verso il basso.
+    var order: Int
+    /// Eliminando lo scaffale si eliminano anche i suoi libri (`.cascade`).
+    @Relationship(deleteRule: .cascade, inverse: \SavedBook.shelf)
+    var books: [SavedBook] = []
+
+    init(name: String, order: Int) {
+        self.name = name
+        self.order = order
+    }
+
+    /// Libri nell'ordine in cui sono stati aggiunti: i nuovi vanno in fondo,
+    /// accanto al pulsante +.
+    var sortedBooks: [SavedBook] {
+        books.sorted { $0.dateAdded < $1.dateAdded }
+    }
+
+    /// "1 libro" / "4 libri".
+    static func countText(_ count: Int) -> String {
+        count == 1 ? "1 libro" : "\(count) libri"
+    }
+}
+
 /// Un libro salvato nella libreria (persistito con SwiftData).
 ///
 /// È separato da `Book`: il catalogo resta una lista fissa nel codice, mentre
@@ -44,5 +72,19 @@ final class SavedBook {
             pageCount: pageCount,
             coverImage: coverImage
         )
+    }
+}
+
+extension ModelContext {
+    /// Salva subito le modifiche.
+    ///
+    /// SwiftData salva da solo, ma solo ogni tanto: se l'app viene chiusa
+    /// subito dopo un'aggiunta o una rimozione, la modifica andrebbe persa.
+    func persist() {
+        do {
+            try save()
+        } catch {
+            print("Salvataggio non riuscito: \(error)")
+        }
     }
 }

@@ -5,8 +5,9 @@ import SwiftUI
 struct LibriApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            BookcaseView()
         }
         .modelContainer(for: [Shelf.self, SavedBook.self])
     }
 }
+
