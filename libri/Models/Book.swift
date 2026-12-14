@@ -40,21 +40,21 @@ nonisolated struct Book: Identifiable, Hashable, Sendable {
     /// ISBN da mostrare: preferisce quello a 13 cifre.
     var isbn: String? { isbn13 ?? isbn10 }
 
-    /// Autori come lista naturale nella lingua del dispositivo: "Rossi e Bianchi".
+    /// Autori come lista naturale nella lingua del dispositivo: "Rossi and Bianchi".
     var authorsText: String? {
         authors.isEmpty ? nil : authors.formatted(.list(type: .and))
     }
 
-    /// "1 pagina" / "320 pagine"; `nil` se il dato manca.
+    /// "1 page" / "320 pages"; `nil` se il dato manca.
     var pagesText: String? {
         guard let pageCount, pageCount > 0 else { return nil }
-        return pageCount == 1 ? "1 pagina" : "\(pageCount) pagine"
+        return pageCount == 1 ? "1 page" : "\(pageCount) pages"
     }
 
     /// Etichetta unica per VoiceOver, con le sole parti disponibili:
-    /// "Il nome della rosa, di Umberto Eco, 503 pagine".
+    /// "Il nome della rosa, by Umberto Eco, 503 pages".
     var accessibilityDescription: String {
-        [title, authorsText.map { "di \($0)" }, pagesText]
+        [title, authorsText.map { "by \($0)" }, pagesText]
             .compactMap { $0 }
             .joined(separator: ", ")
     }

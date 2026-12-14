@@ -32,25 +32,24 @@ struct BookcaseView: View {
     var body: some View {
         NavigationStack {
             content
-                .navigationTitle("Libreria")
-                // Titolo grande sulla stessa riga del pulsante "Nuovo scaffale".
+                .navigationTitle("Library")
+                // Titolo grande sulla stessa riga del pulsante "+" (nuovo scaffale).
                 .toolbarTitleDisplayMode(.inlineLarge)
                 .searchable(
                     text: $searchText,
                     placement: .navigationBarDrawer(displayMode: .always),
-                    prompt: Text("Tutti i libri: \(allBooks.count)")
+                    prompt: Text(allBooks.count == 1 ? "Search 1 book…" : "Search \(allBooks.count) books…")
                 )
                 .toolbar {
                     ToolbarItem(placement: .primaryAction) {
-                        // Testo e non solo un'icona: più facile da capire per chi vede poco.
                         Button {
                             shelfNameDraft = ""
                             isCreatingShelf = true
                         } label: {
-                            Text("Nuovo scaffale")
-                                .font(.headline)
+                            Image(systemName: "plus")
+                                .font(.title3.weight(.semibold))
                         }
-                        .glassButton(prominent: true)
+                        .accessibilityLabel("New shelf")
                     }
                 }
                 .task { prepareShelves() }
@@ -64,29 +63,29 @@ struct BookcaseView: View {
                         selectedBook = nil
                     }
                 }
-                .alert("Nuovo scaffale", isPresented: $isCreatingShelf) {
-                    TextField("Nome dello scaffale", text: $shelfNameDraft)
-                    Button("Crea", action: createShelf)
-                    Button("Annulla", role: .cancel) {}
+                .alert("New shelf", isPresented: $isCreatingShelf) {
+                    TextField("Shelf name", text: $shelfNameDraft)
+                    Button("Create", action: createShelf)
+                    Button("Cancel", role: .cancel) {}
                 } message: {
-                    Text("Per esempio \"Da leggere\" o \"Gialli\".")
+                    Text("For example \"To Read\" or \"Mysteries\".")
                 }
-                .alert("Rinomina scaffale", isPresented: isPresented($shelfToRename)) {
-                    TextField("Nome dello scaffale", text: $shelfNameDraft)
-                    Button("Salva", action: renameShelf)
-                    Button("Annulla", role: .cancel) {}
+                .alert("Rename shelf", isPresented: isPresented($shelfToRename)) {
+                    TextField("Shelf name", text: $shelfNameDraft)
+                    Button("Save", action: renameShelf)
+                    Button("Cancel", role: .cancel) {}
                 }
                 .confirmationDialog(
-                    "Eliminare lo scaffale?",
+                    "Delete shelf?",
                     isPresented: isPresented($shelfToDelete),
                     titleVisibility: .visible,
                     presenting: shelfToDelete
                 ) { shelf in
-                    Button("Elimina \(shelf.name)", role: .destructive) { delete(shelf) }
+                    Button("Delete \(shelf.name)", role: .destructive) { delete(shelf) }
                 } message: { shelf in
                     Text(shelf.books.isEmpty
-                         ? "Lo scaffale è vuoto."
-                         : "Verranno rimossi anche i suoi libri: \(Shelf.countText(shelf.books.count)).")
+                         ? "The shelf is empty."
+                         : "Its books will be removed too: \(Shelf.countText(shelf.books.count)).")
                 }
         }
     }
@@ -96,11 +95,11 @@ struct BookcaseView: View {
         let visible = visibleShelves
         if shelves.isEmpty {
             ContentUnavailableView {
-                Label("Nessuno scaffale", systemImage: "books.vertical")
+                Label("No Shelves", systemImage: "books.vertical")
             } description: {
-                Text("Crea uno scaffale per iniziare a sistemare i tuoi libri.")
+                Text("Create a shelf to start organizing your books.")
             } actions: {
-                Button("Crea uno scaffale") {
+                Button("Create a Shelf") {
                     shelfNameDraft = ""
                     isCreatingShelf = true
                 }
@@ -111,7 +110,7 @@ struct BookcaseView: View {
             ContentUnavailableView.search(text: trimmedSearch)
         } else {
             ScrollView {
-                LazyVStack(spacing: 28) {
+                LazyVStack(spacing: 20) {
                     ForEach(visible, id: \.shelf.id) { item in
                         ShelfView(
                             shelf: item.shelf,
@@ -129,6 +128,7 @@ struct BookcaseView: View {
                 }
                 .padding()
             }
+            .background(Color.libraryBackground.ignoresSafeArea())
         }
     }
 
@@ -151,7 +151,6 @@ struct BookcaseView: View {
             || (book.isbn13 ?? "").contains(trimmedSearch)
     }
 
-    /// Dice a VoiceOver quanti libri corrispondono, quando smetti di scrivere.
     private func announceSearchResults() async {
         guard isSearching else { return }
         do {
@@ -161,8 +160,8 @@ struct BookcaseView: View {
         }
         let count = visibleShelves.reduce(0) { $0 + $1.books.count }
         Announcer.announce(count == 0
-                           ? "Nessun libro trovato"
-                           : (count == 1 ? "1 libro trovato" : "\(count) libri trovati"))
+                           ? "No books found"
+                           : (count == 1 ? "1 book found" : "\(count) books found"))
     }
 
     // MARK: - Scaffali
@@ -174,9 +173,9 @@ struct BookcaseView: View {
         // teniamo il riferimento al primo in una variabile locale.
         var firstShelf = shelves.first
         if !didCreateDefaultShelves && shelves.isEmpty {
-            let toRead = Shelf(name: "Da leggere", order: 0)
+            let toRead = Shelf(name: "To Read", order: 0)
             modelContext.insert(toRead)
-            modelContext.insert(Shelf(name: "Letti", order: 1))
+            modelContext.insert(Shelf(name: "Read", order: 1))
             firstShelf = toRead
         }
         didCreateDefaultShelves = true
@@ -185,7 +184,7 @@ struct BookcaseView: View {
         let orphans = allBooks.filter { $0.shelf == nil }
         guard !orphans.isEmpty else { return }
         let target = firstShelf ?? {
-            let shelf = Shelf(name: "Da leggere", order: 0)
+            let shelf = Shelf(name: "To Read", order: 0)
             modelContext.insert(shelf)
             return shelf
         }()
@@ -201,7 +200,7 @@ struct BookcaseView: View {
         modelContext.insert(Shelf(name: name, order: order))
         modelContext.persist()
         Haptics.success()
-        Announcer.announce("Scaffale \(name) creato", priority: .high)
+        Announcer.announce("Shelf \(name) created", priority: .high)
     }
 
     private func renameShelf() {
@@ -210,7 +209,7 @@ struct BookcaseView: View {
         shelf.name = name
         modelContext.persist()
         shelfToRename = nil
-        Announcer.announce("Scaffale rinominato in \(name)", priority: .high)
+        Announcer.announce("Shelf renamed to \(name)", priority: .high)
     }
 
     private func delete(_ shelf: Shelf) {
@@ -219,7 +218,7 @@ struct BookcaseView: View {
         modelContext.delete(shelf)
         modelContext.persist()
         Haptics.impact()
-        Announcer.announce("Scaffale \(name) eliminato", priority: .high)
+        Announcer.announce("Shelf \(name) deleted", priority: .high)
     }
 
     // MARK: - Libri
@@ -233,7 +232,7 @@ struct BookcaseView: View {
         modelContext.delete(book)
         modelContext.persist()
         Haptics.impact()
-        Announcer.announce("\(title) rimosso dalla libreria", priority: .high)
+        Announcer.announce("\(title) removed from library", priority: .high)
     }
 
     /// Trasforma un opzionale in un `Binding<Bool>` per alert e dialoghi.
@@ -247,12 +246,12 @@ struct BookcaseView: View {
 
 // Per vedere la variante ad alto contrasto: nel Canvas apri "Device Settings"
 // (icona sotto l'anteprima) e attiva "Increased Contrast".
-#Preview("Libreria") {
+#Preview("Library") {
     BookcaseView()
         .modelContainer(PreviewData.container)
 }
 
-#Preview("Modalità scura") {
+#Preview("Dark mode") {
     BookcaseView()
         .modelContainer(PreviewData.container)
         .preferredColorScheme(.dark)

@@ -23,9 +23,9 @@ final class Shelf {
         books.sorted { $0.dateAdded < $1.dateAdded }
     }
 
-    /// "1 libro" / "4 libri".
+    /// "1 book" / "4 books".
     static func countText(_ count: Int) -> String {
-        count == 1 ? "1 libro" : "\(count) libri"
+        count == 1 ? "1 book" : "\(count) books"
     }
 }
 
@@ -84,7 +84,7 @@ extension ModelContext {
         do {
             try save()
         } catch {
-            print("Salvataggio non riuscito: \(error)")
+            print("Save failed: \(error)")
         }
     }
 }

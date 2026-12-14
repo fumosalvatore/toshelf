@@ -11,12 +11,8 @@ import UIKit
 /// Se VoiceOver è spento la chiamata non fa nulla.
 enum Announcer {
     enum Priority {
-        /// Si mette in coda e non interrompe ciò che VoiceOver sta leggendo
-        /// (per esempio i caratteri appena digitati).
         case normal
-        /// Interrompe la lettura in corso: per conferme ed errori.
-        case high
-    }
+        case high}
 
     static func announce(_ message: String, priority: Priority = .normal) {
         var text = AttributedString(message)
@@ -32,15 +28,12 @@ enum Announcer {
 /// (il tocco su "aggiungi", l'eliminazione), invece di dipendere da
 /// un valore che cambia nella view: così parte sempre, e subito.
 ///
-/// Nota: il simulatore non vibra mai. Il feedback si sente solo su un iPhone
-/// vero, con "Feedback aptico di sistema" attivo in Impostazioni → Suoni e feedback aptico.
+
 enum Haptics {
-    /// Libro aggiunto alla libreria.
     static func success() {
         UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
 
-    /// Libro già presente: l'azione non ha effetto.
     static func warning() {
         UINotificationFeedbackGenerator().notificationOccurred(.warning)
     }
@@ -56,7 +49,7 @@ enum Haptics {
     }
 }
 
-/// Liquid Glass con ripiego per iOS 17–25.
+
 ///
 /// Da iOS 26 i controlli usano il vetro di sistema, che rispetta da solo
 /// "Riduci trasparenza" e "Aumenta contrasto" diventando più opaco. Sulle
@@ -95,8 +88,6 @@ extension View {
     }
 }
 
-/// La copertina presa da Assets.xcassets. Se il nome manca o l'immagine non
-/// è negli asset, mostra `placeholder`.
 struct CoverImage<Placeholder: View>: View {
     let name: String?
     var contentMode: ContentMode = .fill

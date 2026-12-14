@@ -41,7 +41,7 @@ struct BookDetailView: View {
                     Button {
                         dismiss()
                     } label: {
-                        Text("Chiudi")
+                        Text("Close")
                             .font(.title3.weight(.semibold))
                     }
                 }
@@ -97,23 +97,23 @@ struct BookDetailView: View {
 
     private var shelfPicker: some View {
         Menu {
-            Picker("Scaffale", selection: $book.shelf) {
+            Picker("Shelf", selection: $book.shelf) {
                 ForEach(shelves) { shelf in
                     Text(shelf.name).tag(Optional(shelf))
                 }
             }
         } label: {
-            Label("Scaffale: \(book.shelf?.name ?? "nessuno")", systemImage: "books.vertical")
+            Label("Shelf: \(book.shelf?.name ?? "none")", systemImage: "books.vertical")
                 .font(.title3.weight(.semibold))
                 .frame(maxWidth: .infinity, minHeight: 56)
         }
         .glassButton()
-        .accessibilityHint("Sposta il libro su un altro scaffale")
+        .accessibilityHint("Moves the book to another shelf")
         .onChange(of: book.shelf) { _, newShelf in
             guard let newShelf else { return }
             modelContext.persist()
             Haptics.success()
-            Announcer.announce("Spostato in \(newShelf.name)", priority: .high)
+            Announcer.announce("Moved to \(newShelf.name)", priority: .high)
         }
     }
 
@@ -121,7 +121,7 @@ struct BookDetailView: View {
         Button(role: .destructive) {
             isConfirmingRemoval = true
         } label: {
-            Label("Rimuovi dalla libreria", systemImage: "trash")
+            Label("Remove from library", systemImage: "trash")
                 .font(.title3.weight(.semibold))
                 .frame(maxWidth: .infinity, minHeight: 56)
         }
@@ -131,11 +131,11 @@ struct BookDetailView: View {
         .tint(Color(hex: 0xB3261E))
         // Attaccata al pulsante, così la richiesta di conferma compare lì vicino.
         .confirmationDialog(
-            "Rimuovere \(book.title)?",
+            "Remove \(book.title)?",
             isPresented: $isConfirmingRemoval,
             titleVisibility: .visible
         ) {
-            Button("Rimuovi dalla libreria", role: .destructive, action: onRemove)
+            Button("Remove from library", role: .destructive, action: onRemove)
         }
     }
 }

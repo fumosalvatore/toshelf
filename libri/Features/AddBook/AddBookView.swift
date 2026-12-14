@@ -23,20 +23,19 @@ struct AddBookView: View {
     var body: some View {
         NavigationStack {
             content
-                .navigationTitle("Aggiungi a \(shelf.name)")
+                .navigationTitle("Add to \(shelf.name)")
                 .navigationBarTitleDisplayMode(.inline)
                 .searchable(
                     text: $searchText,
                     placement: .navigationBarDrawer(displayMode: .always),
-                    prompt: Text("Titolo, autore o ISBN")
+                    prompt: Text("Title, author or ISBN")
                 )
                 .autocorrectionDisabled()
                 .task(id: trimmedSearch) { await announceResults() }
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Fine") { dismiss() }
+                        Button("Done") { dismiss() }
                             .font(.headline)
-                            .glassButton(prominent: true)
                     }
                 }
         }
@@ -47,9 +46,9 @@ struct AddBookView: View {
         let books = visibleBooks
         if Book.catalog.isEmpty {
             ContentUnavailableView(
-                "Catalogo vuoto",
+                "Empty Catalog",
                 systemImage: "books.vertical",
-                description: Text("Non ci sono ancora libri da aggiungere.")
+                description: Text("There are no books to add yet.")
             )
         } else if books.isEmpty {
             ContentUnavailableView.search(text: trimmedSearch)
@@ -71,7 +70,7 @@ struct AddBookView: View {
                     }
                 }
             } header: {
-                Text(books.count == 1 ? "1 libro" : "\(books.count) libri")
+                Text(books.count == 1 ? "1 book" : "\(books.count) books")
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
             }
@@ -89,15 +88,15 @@ struct AddBookView: View {
         }
         let count = visibleBooks.count
         Announcer.announce(count == 0
-                           ? "Nessun libro trovato"
-                           : (count == 1 ? "1 libro trovato" : "\(count) libri trovati"))
+                           ? "No books found"
+                           : (count == 1 ? "1 book found" : "\(count) books found"))
     }
 
     private func add(_ book: Book, existing: SavedBook?) {
         if let existing {
             Haptics.warning()
-            let place = existing.shelf.map { "nello scaffale \($0.name)" } ?? "nella libreria"
-            Announcer.announce("\(book.title) è già \(place)", priority: .high)
+            let place = existing.shelf.map { "on the \($0.name) shelf" } ?? "in the library"
+            Announcer.announce("\(book.title) is already \(place)", priority: .high)
             return
         }
         let saved = SavedBook(book: book)
@@ -105,11 +104,11 @@ struct AddBookView: View {
         saved.shelf = shelf
         modelContext.persist()
         Haptics.success()
-        Announcer.announce("\(book.title) aggiunto a \(shelf.name)", priority: .high)
+        Announcer.announce("\(book.title) added to \(shelf.name)", priority: .high)
     }
 }
 
-#Preview("Catalogo") {
+#Preview("Catalog") {
     let container = PreviewData.container
     let shelf = try! container.mainContext.fetch(FetchDescriptor<Shelf>()).first!
     return AddBookView(shelf: shelf)
@@ -145,8 +144,8 @@ struct BookRow: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(book.accessibilityDescription)
-        .accessibilityValue(isSaved ? "Nella libreria" : "")
-        .accessibilityHint(isSaved ? "" : "Aggiunge il libro alla libreria")
+        .accessibilityValue(isSaved ? "In library" : "")
+        .accessibilityHint(isSaved ? "" : "Adds the book to the library")
         .accessibilityAddTraits(.isButton)
     }
 
@@ -155,7 +154,7 @@ struct BookRow: View {
     @ViewBuilder
     private var status: some View {
         let label = Label(
-            isSaved ? "Nella libreria" : "Aggiungi",
+            isSaved ? "In library" : "Add",
             systemImage: isSaved ? "checkmark.circle.fill" : "plus.circle"
         )
         .font(dynamicTypeSize.isAccessibilitySize ? .body.weight(.semibold) : .title2)
@@ -228,7 +227,7 @@ struct BookCover: View {
     }
 }
 
-#Preview("Righe") {
+#Preview("Rows") {
     List {
         BookRow(book: Book.catalog[0], isSaved: false) {}
         BookRow(book: Book.catalog[1], isSaved: true) {}
@@ -237,7 +236,7 @@ struct BookCover: View {
     .listStyle(.plain)
 }
 
-#Preview("Testo molto grande") {
+#Preview("Very large text") {
     List {
         BookRow(book: Book.catalog[0], isSaved: false) {}
         BookRow(book: Book.catalog[1], isSaved: true) {}
