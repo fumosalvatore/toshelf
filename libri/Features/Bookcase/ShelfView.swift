@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 import UIKit
 
@@ -9,6 +10,8 @@ struct ShelfView: View {
     let books: [SavedBook]
     let showsAddButton: Bool
     let onAdd: () -> Void
+    /// Spazio dei nomi condiviso con la libreria per lo zoom verso la scheda.
+    let zoomNamespace: Namespace.ID
     let onSelect: (SavedBook) -> Void
     let onRename: () -> Void
     let onDelete: () -> Void
@@ -55,6 +58,7 @@ struct ShelfView: View {
                             book: book,
                             height: coverHeight,
                             theme: theme,
+                            zoomNamespace: zoomNamespace,
                             onPressChange: { pressed in
                                 if pressed {
                                     pressedIndex = index
@@ -163,6 +167,7 @@ struct CoverTile: View {
     let book: SavedBook
     let height: CGFloat
     let theme: ShelfTheme
+    let zoomNamespace: Namespace.ID
     /// Avvisa lo scaffale quando il dito preme o lascia la copertina.
     var onPressChange: (Bool) -> Void = { _ in }
     let action: () -> Void
@@ -187,6 +192,8 @@ struct CoverTile: View {
             }
             .frame(width: height * 0.66, height: height)
             .clipShape(.rect(cornerRadius: 3))
+            // Da qui parte lo zoom verso la scheda del libro.
+            .zoomSource(id: book.persistentModelID, in: zoomNamespace)
             .overlay {
                 if theme.isHighContrast {
                     RoundedRectangle(cornerRadius: 3).strokeBorder(.primary, lineWidth: 2)
@@ -220,7 +227,7 @@ struct CoverTile: View {
 /// base alla posizione nel catalogo (libri vicini hanno colori diversi, e lo
 /// stesso libro ha sempre lo stesso colore), titolo con grazie al centro
 /// e autore in basso, con un'ombra leggera sul dorso.
-private struct DrawnCover: View {
+struct DrawnCover: View {
     let title: String
     let authors: String?
     /// Posizione del libro nel catalogo; `nil` se non c'è più.

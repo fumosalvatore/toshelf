@@ -88,6 +88,32 @@ extension View {
     }
 }
 
+/// Transizione "zoom" (iOS 18+): la copertina sullo scaffale si allarga fino
+/// a diventare la scheda del libro, e alla chiusura torna al suo posto.
+/// Sulle versioni precedenti la scheda si apre con l'animazione standard.
+/// Con "Riduci movimento" il sistema usa da solo una dissolvenza.
+extension View {
+    /// Segna la vista da cui parte (e a cui torna) lo zoom.
+    @ViewBuilder
+    func zoomSource(id: some Hashable, in namespace: Namespace.ID) -> some View {
+        if #available(iOS 18, *) {
+            matchedTransitionSource(id: id, in: namespace)
+        } else {
+            self
+        }
+    }
+
+    /// Da mettere sulla schermata che si apre con lo zoom.
+    @ViewBuilder
+    func zoomTransition(sourceID: some Hashable, in namespace: Namespace.ID) -> some View {
+        if #available(iOS 18, *) {
+            navigationTransition(.zoom(sourceID: sourceID, in: namespace))
+        } else {
+            self
+        }
+    }
+}
+
 struct CoverImage<Placeholder: View>: View {
     let name: String?
     var contentMode: ContentMode = .fill

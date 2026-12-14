@@ -15,6 +15,8 @@ struct BookcaseView: View {
     @State private var searchText = ""
     @State private var shelfForAdding: Shelf?
     @State private var selectedBook: SavedBook?
+    /// Collega ogni copertina alla sua scheda per l'animazione "zoom".
+    @Namespace private var bookZoom
     /// Libro da eliminare quando la scheda ingrandita si è chiusa del tutto.
     @State private var bookPendingDeletion: SavedBook?
 
@@ -62,6 +64,7 @@ struct BookcaseView: View {
                         bookPendingDeletion = book
                         selectedBook = nil
                     }
+                    .zoomTransition(sourceID: book.persistentModelID, in: bookZoom)
                 }
                 .alert("New shelf", isPresented: $isCreatingShelf) {
                     TextField("Shelf name", text: $shelfNameDraft)
@@ -117,6 +120,7 @@ struct BookcaseView: View {
                             books: item.books,
                             showsAddButton: !isSearching,
                             onAdd: { shelfForAdding = item.shelf },
+                            zoomNamespace: bookZoom,
                             onSelect: { selectedBook = $0 },
                             onRename: {
                                 shelfNameDraft = item.shelf.name

@@ -51,13 +51,15 @@ struct BookDetailView: View {
 
     private var cover: some View {
         CoverImage(name: book.coverImage, contentMode: .fit) {
-            ZStack {
-                Color(hex: 0xFFF8E7)
-                Image(systemName: "book.closed")
-                    .font(.system(size: 80))
-                    .foregroundStyle(Color(hex: 0x1A1A1A))
-            }
-            .aspectRatio(2 / 3, contentMode: .fit)
+            // La stessa copertina disegnata dello scaffale, in grande: così
+            // lo zoom passa da una all'altra senza cambiare colore.
+            DrawnCover(
+                title: book.title,
+                authors: book.book.authorsText,
+                colorIndex: Book.catalog.firstIndex { $0.id == book.sourceID },
+                height: 340 / 0.66
+            )
+            .aspectRatio(0.66, contentMode: .fit)
         }
         .frame(maxWidth: 340)
         .clipShape(.rect(cornerRadius: 8))
