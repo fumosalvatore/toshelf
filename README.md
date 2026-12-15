@@ -106,3 +106,11 @@ libri/
 ## Crediti
 
 Il font [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/) è del Braille Institute of America ed è distribuito con licenza SIL Open Font License 1.1 (vedi [`OFL-AtkinsonHyperlegible.txt`](libri/Resources/Fonts/OFL-AtkinsonHyperlegible.txt)).
+
+## Licenza
+
+Il codice di ToShelf è distribuito con la licenza **Apache 2.0**: puoi usarlo, modificarlo e ridistribuirlo, anche per scopi commerciali, purché si mantengano l'avviso di copyright e una copia della licenza. Il testo completo è nel file [`LICENSE`](LICENSE).
+
+Copyright 2026 fumosalvatore.
+
+Il font Atkinson Hyperlegible non rientra in questa licenza: resta sotto la SIL Open Font License 1.1, come indicato nei crediti.
