@@ -14,6 +14,6 @@ struct LibriApp: App {
                 // Font predefinito per i testi senza uno stile proprio.
                 .appFont(.body)
         }
-        .modelContainer(for: [Shelf.self, SavedBook.self])
+        .modelContainer(sharedstore.container)
     }
 }
