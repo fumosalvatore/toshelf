@@ -2,7 +2,7 @@
 
 App iOS in SwiftUI per sistemare i propri libri su **scaffali virtuali**, progettata per essere comoda da usare anche **per chi vede poco**.
 
-Realizzata per la Individual Challenge di dicembre 2026, con l'obiettivo di imparare a progettare interfacce accessibili: VoiceOver, Dynamic Type e contrasto elevato.
+Realizzata per la Challenge di dicembre 2026, con l'obiettivo di imparare a progettare interfacce accessibili: VoiceOver, Dynamic Type e contrasto elevato.
 
 ## Funzionalità
 
