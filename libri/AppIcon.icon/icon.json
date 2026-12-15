@@ -1,37 +1,69 @@
 {
-  "fill" : {
-    "solid" : "extended-srgb:1.00000,0.55294,0.15686,1.00000"
-  },
-  "groups" : [
+  "groups": [
     {
-      "layers" : [
+      "layers": [
         {
-          "glass" : true,
-          "image-name" : "Opera_senza_titolo.png",
-          "name" : "Opera_senza_titolo",
-          "position" : {
-            "scale" : 1.5,
-            "translation-in-points" : [
+          "glass": true,
+          "name": "Opera_senza_titolo",
+          "position": {
+            "scale": 1.5,
+            "translation-in-points": [
               0,
               0
             ]
-          }
+          },
+          "fill-specializations": [
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "srgb:1.00000,1.00000,1.00000,1.00000"
+              }
+            }
+          ],
+          "image-name-specializations": [
+            {
+              "value": "Opera_senza_titolo.png"
+            },
+            {
+              "appearance": "dark",
+              "value": "Opera_senza_titolo-dark.png"
+            }
+          ]
         }
       ],
-      "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 0.5
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
       },
-      "translucency" : {
-        "enabled" : true,
-        "value" : 0.3
+      "translucency": {
+        "enabled": true,
+        "value": 0.3
       }
     }
   ],
-  "supported-platforms" : {
-    "circles" : [
+  "supported-platforms": {
+    "circles": [
       "watchOS"
     ],
-    "squares" : "shared"
-  }
+    "squares": "shared"
+  },
+  "fill-specializations": [
+    {
+      "value": {
+        "linear-gradient": [
+          "display-p3:1.00000,0.97839,0.81083,1.00000",
+          "display-p3:0.62029,0.83921,0.89264,1.00000"
+        ]
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "linear-gradient": [
+          "display-p3:0.11000,0.14000,0.24000,1.00000",
+          "display-p3:0.03000,0.05000,0.11000,1.00000"
+        ]
+      }
+    }
+  ]
 }
