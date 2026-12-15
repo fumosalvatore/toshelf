@@ -11,6 +11,8 @@ struct BookcaseView: View {
     @Query(sort: \Shelf.order) private var shelves: [Shelf]
     @Query private var allBooks: [SavedBook]
     @AppStorage("didCreateDefaultShelves") private var didCreateDefaultShelves = false
+    @AppStorage(AppFont.storageKey) private var hyperlegible = false
+    @State private var isShowingTextSettings = false
 
     @State private var searchText = ""
     @State private var shelfForAdding: Shelf?
@@ -45,7 +47,18 @@ struct BookcaseView: View {
                     prompt: Text(allBooks.count == 1 ? "Search 1 book…" : "Search \(allBooks.count) books…")
                 )
                 .toolbar {
-                    ToolbarItem(placement: .primaryAction) {
+                    // Un solo gruppo: da iOS 26 i due pulsanti condividono
+                    // la stessa capsula di vetro.
+                    ToolbarItemGroup(placement: .primaryAction) {
+                        Button {
+                            Haptics.tap()
+                            isShowingTextSettings = true
+                        } label: {
+                            Image(systemName: "textformat.size")
+                                .font(.title3.weight(.semibold))
+                        }
+                        .accessibilityLabel("Text settings")
+
                         Button {
                             Haptics.tap()
                             shelfNameDraft = ""
@@ -95,6 +108,12 @@ struct BookcaseView: View {
                          ? "The shelf is empty."
                          : "Its books will be removed too: \(Shelf.countText(shelf.books.count)).")
                 }
+        }
+        // Cambiando font si ricrea la barra di navigazione, che così prende
+        // il nuovo titolo. Il foglio delle impostazioni sta fuori, e resta aperto.
+        .id(hyperlegible)
+        .sheet(isPresented: $isShowingTextSettings) {
+            TextSettingsView()
         }
     }
 

@@ -35,7 +35,7 @@ struct AddBookView: View {
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Done") { dismiss() }
-                            .font(.headline)
+                            .appFont(.headline)
                     }
                 }
         }
@@ -71,7 +71,7 @@ struct AddBookView: View {
                 }
             } header: {
                 Text(books.count == 1 ? "1 book" : "\(books.count) books")
-                    .font(.headline)
+                    .appFont(.headline)
                     .accessibilityAddTraits(.isHeader)
             }
         }
@@ -157,7 +157,7 @@ struct BookRow: View {
             isSaved ? "In library" : "Add",
             systemImage: isSaved ? "checkmark.circle.fill" : "plus.circle"
         )
-        .font(dynamicTypeSize.isAccessibilitySize ? .body.weight(.semibold) : .title2)
+        .appFont(dynamicTypeSize.isAccessibilitySize ? .body : .title2, weight: dynamicTypeSize.isAccessibilitySize ? .semibold : nil)
         .foregroundStyle(.tint)
 
         if dynamicTypeSize.isAccessibilitySize {
@@ -177,17 +177,17 @@ struct BookInfo: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(book.title)
-                .font(.headline)
+                .appFont(.headline)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 3)
             if let authors = book.authorsText {
                 Text(authors)
-                    .font(.subheadline)
+                    .appFont(.subheadline)
                     .foregroundStyle(.secondary)
             }
             let details = [book.pagesText, book.isbn.map { "ISBN \($0)" }].compactMap { $0 }
             if !details.isEmpty {
                 Text(details.joined(separator: " · "))
-                    .font(.footnote)
+                    .appFont(.footnote)
                     .foregroundStyle(.secondary)
             }
         }

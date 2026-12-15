@@ -115,10 +115,10 @@ private struct ShelfHeader: View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(name)
-                    .font(.title2.weight(.bold))
+                    .appFont(.title2, weight: .bold)
                     .foregroundStyle(.primary)
                 Text(Shelf.countText(count))
-                    .font(.headline.weight(.regular))
+                    .appFont(.headline, weight: .regular)
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -331,13 +331,13 @@ struct DrawnCover: View {
             VStack(spacing: 4) {
                 Spacer(minLength: 0)
                 Text(title)
-                    .font(.system(size: height * 0.13, weight: .regular, design: .serif))
+                    .appFont(size: height * 0.13, weight: .regular, design: .serif)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.6)
                 Spacer(minLength: 0)
                 if let authors {
                     Text(authors)
-                        .font(.system(size: height * 0.07))
+                        .appFont(size: height * 0.07)
                         .multilineTextAlignment(.center)
                         .lineLimit(2)
                         .minimumScaleFactor(0.7)
@@ -366,7 +366,7 @@ private struct AddBookTile: View {
                 Image(systemName: "plus")
                     .font(.system(size: height * 0.2, weight: .light))
                 Text("Add")
-                    .font(.subheadline)
+                    .appFont(.subheadline)
             }
             .foregroundStyle(.secondary)
             .frame(width: height * 0.66, height: height)

@@ -42,7 +42,7 @@ struct BookDetailView: View {
                         dismiss()
                     } label: {
                         Text("Close")
-                            .font(.title3.weight(.semibold))
+                            .appFont(.title3, weight: .semibold)
                     }
                 }
             }
@@ -75,19 +75,19 @@ struct BookDetailView: View {
     private var texts: some View {
         VStack(spacing: 12) {
             Text(book.title)
-                .font(.system(size: titleSize, weight: .bold))
+                .appFont(size: titleSize, weight: .bold)
                 .accessibilityAddTraits(.isHeader)
             if let authors = book.book.authorsText {
                 Text(authors)
-                    .font(.system(size: authorSize, weight: .medium))
+                    .appFont(size: authorSize, weight: .medium)
             }
             if let pages = book.book.pagesText {
                 Text(pages)
-                    .font(.system(size: detailSize))
+                    .appFont(size: detailSize)
             }
             if let isbn = book.book.isbn {
                 Text("ISBN \(isbn)")
-                    .font(.system(size: detailSize))
+                    .appFont(size: detailSize)
                     // VoiceOver legge l'ISBN cifra per cifra, non come un numero enorme.
                     .accessibilityLabel("ISBN \(isbn.map(String.init).joined(separator: " "))")
             }
@@ -106,7 +106,7 @@ struct BookDetailView: View {
             }
         } label: {
             Label("Shelf: \(book.shelf?.name ?? "none")", systemImage: "books.vertical")
-                .font(.title3.weight(.semibold))
+                .appFont(.title3, weight: .semibold)
                 .frame(maxWidth: .infinity, minHeight: 56)
         }
         .glassButton()
@@ -124,7 +124,7 @@ struct BookDetailView: View {
             isConfirmingRemoval = true
         } label: {
             Label("Remove from library", systemImage: "trash")
-                .font(.title3.weight(.semibold))
+                .appFont(.title3, weight: .semibold)
                 .frame(maxWidth: .infinity, minHeight: 56)
         }
         .glassButton(prominent: true)
