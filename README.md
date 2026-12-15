@@ -47,6 +47,42 @@ Il catalogo è in [`libri/Models/Catalog.swift`](libri/Models/Catalog.swift).
 
 Se l'immagine manca, l'app disegna la copertina da sola.
 
+## Sviluppi futuri: catalogo da Apple Books
+
+Oggi il catalogo è una lista fissa nel codice. In futuro il riquadro "Add" cercherà i libri nel **catalogo di Apple Books**, così si potrà aggiungere qualsiasi libro senza toccare il codice.
+
+**Da sapere prima di iniziare**
+- Apple non offre un accesso alla libreria personale di Apple Books: si può cercare solo nel **catalogo del Book Store**.
+- La ricerca usa la **iTunes Search API** (`https://itunes.apple.com/search?media=ebook&entity=ebook`). È pubblica e senza chiave, ma accetta circa 20 richieste al minuto.
+- Le risposte danno titolo (`trackName`), autore (`artistName`), copertina (`artworkUrl100`), link allo store (`trackViewUrl`) e identificativo (`trackId`). Spesso mancano ISBN e numero di pagine: i campi restano opzionali, come già oggi.
+
+**Il lavoro da fare**
+
+1. **Servizio di ricerca**: un `AppleBooksService` che compone l'indirizzo con `URLComponents`, scarica con `URLSession` e decodifica il JSON in strutture `Decodable`, poi le trasforma in `Book`. Va aggiunto anche un tipo di errore: offline, troppe richieste, risposta non valida.
+2. **Modello dei dati**:
+   - `Book` riceve `coverURL` e `storeURL`.
+   - `SavedBook` riceve anche `coverData`, per salvare la copertina e vederla senza rete.
+   - I nuovi campi sono opzionali, così SwiftData aggiorna da solo i dati già salvati.
+   - Quando manca l'ISBN, la chiave anti-doppioni (`libraryKey`) usa `trackId`.
+3. **Copertine in alta risoluzione**: `artworkUrl100` è piccola. Nell'indirizzo si sostituisce `100x100` con una misura più grande, per esempio `600x600`, così la copertina resta nitida nella scheda ingrandita. Mentre carica o se manca, si mostra la copertina disegnata.
+4. **Schermata "Add"**:
+   - Stati chiari: vuota, caricamento, risultati, nessun risultato, errore con pulsante "Riprova".
+   - La ricerca parte quando si smette di scrivere (circa 0,5 s, con `.task(id:)`) e annulla quella precedente.
+   - Il catalogo locale resta disponibile senza rete.
+5. **Scheda del libro**: un pulsante "Apri in Apple Books" che usa `storeURL`.
+6. **Accessibilità**:
+   - VoiceOver annuncia il numero di risultati e gli errori, senza spostare il focus.
+   - Vibrazione di errore quando la ricerca non riesce.
+   - Messaggi e pulsante "Riprova" leggibili anche con testo molto grande.
+   - Le copertine scaricate ignorano "Inverti colori".
+   - Nessuna informazione affidata solo al colore.
+7. **Prove su un iPhone vero**:
+   - in modalità aereo;
+   - con rete lenta (Network Link Conditioner);
+   - con VoiceOver, testo grande e "Aumenta contrasto";
+   - aggiungendo molti libri, per verificare doppioni e salvataggio.
+8. **App Store Connect**: aggiornare le informazioni sulla privacy. L'app invia solo il testo cercato ad Apple e non raccoglie dati personali.
+
 ## Struttura del progetto
 
 ```text
