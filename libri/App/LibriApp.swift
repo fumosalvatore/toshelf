@@ -5,7 +5,7 @@ import SwiftUI
 struct LibriApp: App {
     init() {
         AppFont.registerFonts()
-        AppFont.applyToNavigationBars(UserDefaults.standard.bool(forKey: AppFont.storageKey))
+        AppFont.applyToNavigationBars(AppFont.current)
     }
 
     var body: some Scene {

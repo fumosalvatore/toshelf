@@ -7,7 +7,7 @@ Realizzata per la Challenge di dicembre 2026, con l'obiettivo di imparare a prog
 ## Funzionalità
 
 - **Scaffali con un nome**: al primo avvio ci sono "To Read" e "Read". Puoi crearne altri, rinominarli o eliminarli.
-- **Aggiunta in un tocco**: il riquadro "Add" alla fine di ogni scaffale apre il catalogo; un tocco su un libro lo mette su quello scaffale.
+- **Aggiunta dal pulsante +**: il + in alto apre un menu per creare uno scaffale o aggiungere un libro a uno scaffale scelto; un tocco su un libro del catalogo lo mette su quello scaffale.
 - **Ricerca nei tuoi libri**: la barra in alto filtra per titolo, autore o ISBN e indica quanti libri hai.
 - **Scheda ingrandita**: toccando una copertina si apre, con un'animazione di zoom, una scheda a schermo intero con copertina grande, titolo e autore in caratteri molto grandi, spostamento su un altro scaffale e rimozione.
 - **Effetto "Dock"**: il libro sotto il dito si ingrandisce e i vicini crescono un po' meno.
@@ -19,7 +19,7 @@ Realizzata per la Challenge di dicembre 2026, con l'obiettivo di imparare a prog
 |---|---|
 | **Contrasto** | Testi e copertine disegnate con contrasto di almeno 7:1. Con *Aumenta contrasto* gli scaffali passano a una variante ad alto contrasto con bordi netti. |
 | **Dynamic Type** | Tutto il testo segue la dimensione scelta in Impostazioni; anche copertine e pulsanti crescono con il testo. |
-| **Font leggibile** | Dal pulsante *Text settings* si può attivare **Atkinson Hyperlegible**, il font del Braille Institute in cui lettere simili (I l 1, O 0, b d p q) hanno forme ben distinte. |
+| **Font leggibile** | Dal pulsante *Text settings* si sceglie il font di tutta l'app: quello di sistema, **Atkinson Hyperlegible** (Braille Institute, per chi vede poco: lettere simili come I l 1, O 0, b d p q hanno forme ben distinte), **Lexend** (lettere larghe e spaziate, per una lettura più fluida) oppure **OpenDyslexic** (per la dislessia: il fondo pesante delle lettere aiuta a non capovolgerle). |
 | **VoiceOver** | Ogni libro è un solo elemento ("Titolo, by Autore, 503 pages"), i nomi degli scaffali sono intestazioni, e aggiunte, rimozioni e risultati della ricerca vengono annunciati. |
 | **Feedback aptico** | Vibrazioni diverse per aggiunta, libro già presente, creazione di uno scaffale ed eliminazione. |
 | **Riduci movimento** | Con l'opzione attiva l'effetto Dock resta fermo e lo zoom diventa una dissolvenza. |
@@ -49,7 +49,7 @@ Se l'immagine manca, l'app disegna la copertina da sola.
 
 ## Sviluppi futuri: catalogo da Apple Books
 
-Oggi il catalogo è una lista fissa nel codice. In futuro il riquadro "Add" cercherà i libri nel **catalogo di Apple Books**, così si potrà aggiungere qualsiasi libro senza toccare il codice.
+Oggi il catalogo è una lista fissa nel codice. In futuro l'aggiunta di un libro cercherà i libri nel **catalogo di Apple Books**, così si potrà aggiungere qualsiasi libro senza toccare il codice.
 
 **Da sapere prima di iniziare**
 - Apple non offre un accesso alla libreria personale di Apple Books: si può cercare solo nel **catalogo del Book Store**.
@@ -98,14 +98,18 @@ libri/
 │   ├── BookDetail/                 la scheda ingrandita
 │   └── Settings/                   le impostazioni del testo
 ├── Support/
-│   ├── AppFont.swift               font di sistema o Atkinson Hyperlegible
+│   ├── AppFont.swift               la scelta del font (sistema, Atkinson, Lexend, OpenDyslexic)
 │   └── Helpers.swift               annunci VoiceOver, aptica, vetro, zoom
-└── Resources/Fonts/                Atkinson Hyperlegible e la sua licenza
+└── Resources/Fonts/                i font inclusi e le loro licenze
 ```
 
 ## Crediti
 
 Il font [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/) è del Braille Institute of America ed è distribuito con licenza SIL Open Font License 1.1 (vedi [`OFL-AtkinsonHyperlegible.txt`](libri/Resources/Fonts/OFL-AtkinsonHyperlegible.txt)).
+
+Il font [Lexend](https://www.lexend.com) è di The Lexend Project Authors ed è distribuito con licenza SIL Open Font License 1.1 (vedi [`OFL-Lexend.txt`](libri/Resources/Fonts/OFL-Lexend.txt)).
+
+Il font [OpenDyslexic](https://opendyslexic.org) è di Abelardo Gonzalez, basato su Bitstream Vera © Bitstream: le modifiche sono distribuite con licenza Creative Commons Attribution 3.0 Unported (vedi [`LICENSE-OpenDyslexic.txt`](libri/Resources/Fonts/LICENSE-OpenDyslexic.txt)).
 
 ## Licenza
 
@@ -113,4 +117,4 @@ Il codice di ToShelf è distribuito con la licenza **Apache 2.0**: puoi usarlo, 
 
 Copyright 2026 fumosalvatore.
 
-Il font Atkinson Hyperlegible non rientra in questa licenza: resta sotto la SIL Open Font License 1.1, come indicato nei crediti.
+I font inclusi (Atkinson Hyperlegible, Lexend, OpenDyslexic) non rientrano in questa licenza: restano sotto le proprie licenze, indicate nei crediti.
