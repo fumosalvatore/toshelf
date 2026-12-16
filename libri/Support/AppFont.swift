@@ -2,8 +2,6 @@ import CoreText
 import SwiftUI
 import UIKit
 
-/// Il font dell'app, scelto in Text Settings e salvato in `UserDefaults`.
-/// Con qualunque font il testo segue Dynamic Type.
 enum AppFont: String, CaseIterable, Identifiable {
     case system
     case atkinson
@@ -134,7 +132,6 @@ private struct AppFontModifier: ViewModifier {
 }
 
 extension View {
-    /// Al posto di `.font(.headline)`: `.appFont(.headline)`.
     func appFont(_ style: Font.TextStyle, weight: Font.Weight? = nil, design: Font.Design? = nil) -> some View {
         modifier(AppFontModifier(style: style, size: nil, weight: weight, design: design))
     }

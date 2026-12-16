@@ -8,8 +8,6 @@ struct ShelfView: View {
     let shelf: Shelf
     /// I libri da mostrare: tutti, oppure solo quelli che corrispondono alla ricerca.
     let books: [SavedBook]
-    let showsAddButton: Bool
-    let onAdd: () -> Void
     /// Spazio dei nomi condiviso con la libreria per lo zoom verso la scheda.
     let zoomNamespace: Namespace.ID
     let onSelect: (SavedBook) -> Void
@@ -70,9 +68,6 @@ struct ShelfView: View {
                         )
                         .scaleEffect(dockScale(for: index), anchor: .bottom)
                         .zIndex(index == pressedIndex ? 1 : 0)
-                    }
-                    if showsAddButton {
-                        AddBookTile(shelfName: shelf.name, height: coverHeight, action: onAdd)
                     }
                 }
                 .padding(.horizontal, 16)
@@ -347,38 +342,6 @@ struct DrawnCover: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 10)
         }
-    }
-}
-
-/// Il riquadro tratteggiato "Add" alla fine dello scaffale, grande come
-/// un libro.
-private struct AddBookTile: View {
-    let shelfName: String
-    let height: CGFloat
-    let action: () -> Void
-
-    var body: some View {
-        Button {
-            Haptics.tap()
-            action()
-        } label: {
-            VStack(spacing: 6) {
-                Image(systemName: "plus")
-                    .font(.system(size: height * 0.2, weight: .light))
-                Text("Add")
-                    .appFont(.subheadline)
-            }
-            .foregroundStyle(.secondary)
-            .frame(width: height * 0.66, height: height)
-            .background(Color(.systemGray6), in: .rect(cornerRadius: 8))
-            .overlay {
-                RoundedRectangle(cornerRadius: 8)
-                    .strokeBorder(Color(.systemGray3), style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
-            }
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Add a book to \(shelfName)")
     }
 }
 

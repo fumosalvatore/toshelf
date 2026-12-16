@@ -7,7 +7,7 @@ Realizzata per la Challenge di dicembre 2026, con l'obiettivo di imparare a prog
 ## Funzionalità
 
 - **Scaffali con un nome**: al primo avvio ci sono "To Read" e "Read". Puoi crearne altri, rinominarli o eliminarli.
-- **Aggiunta in un tocco**: il riquadro "Add" alla fine di ogni scaffale apre il catalogo; un tocco su un libro lo mette su quello scaffale.
+- **Aggiunta dal pulsante +**: il + in alto apre un menu per creare uno scaffale o aggiungere un libro a uno scaffale scelto; un tocco su un libro del catalogo lo mette su quello scaffale.
 - **Ricerca nei tuoi libri**: la barra in alto filtra per titolo, autore o ISBN e indica quanti libri hai.
 - **Scheda ingrandita**: toccando una copertina si apre, con un'animazione di zoom, una scheda a schermo intero con copertina grande, titolo e autore in caratteri molto grandi, spostamento su un altro scaffale e rimozione.
 - **Effetto "Dock"**: il libro sotto il dito si ingrandisce e i vicini crescono un po' meno.
@@ -49,7 +49,7 @@ Se l'immagine manca, l'app disegna la copertina da sola.
 
 ## Sviluppi futuri: catalogo da Apple Books
 
-Oggi il catalogo è una lista fissa nel codice. In futuro il riquadro "Add" cercherà i libri nel **catalogo di Apple Books**, così si potrà aggiungere qualsiasi libro senza toccare il codice.
+Oggi il catalogo è una lista fissa nel codice. In futuro l'aggiunta di un libro cercherà i libri nel **catalogo di Apple Books**, così si potrà aggiungere qualsiasi libro senza toccare il codice.
 
 **Da sapere prima di iniziare**
 - Apple non offre un accesso alla libreria personale di Apple Books: si può cercare solo nel **catalogo del Book Store**.

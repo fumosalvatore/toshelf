@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// Pannello che si apre con il + di uno scaffale: mostra i libri del catalogo
+/// Pannello che si apre dal menu + della libreria: mostra i libri del catalogo
 /// e aggiunge quello scelto allo scaffale con un tocco. Resta aperto, così si
 /// possono aggiungere più libri di seguito; "Fine" lo chiude.
 struct AddBookView: View {

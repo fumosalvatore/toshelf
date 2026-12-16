@@ -4,7 +4,7 @@ import SwiftUI
 /// Schermata principale: la libreria con gli scaffali uno sotto l'altro.
 ///
 /// - La barra in alto filtra i libri che hai già e ti dice quanti sono.
-/// - Il + di ogni scaffale apre il catalogo per aggiungere libri lì.
+/// - Il + in alto apre un menu: nuovo scaffale, oppure un libro su uno scaffale.
 /// - Toccando una copertina si apre la scheda ingrandita del libro.
 struct BookcaseView: View {
     @Environment(\.modelContext) private var modelContext
@@ -39,7 +39,7 @@ struct BookcaseView: View {
         NavigationStack {
             content
                 .navigationTitle("Library")
-                // Titolo grande sulla stessa riga del pulsante "+" (nuovo scaffale).
+                // Titolo grande sulla stessa riga del pulsante "+".
                 .toolbarTitleDisplayMode(.inlineLarge)
                 .searchable(
                     text: $searchText,
@@ -54,20 +54,31 @@ struct BookcaseView: View {
                             Haptics.tap()
                             isShowingTextSettings = true
                         } label: {
-                            Image(systemName: "textformat.size")
+                            Image(systemName: "textformat.alt")
                                 .font(.title3.weight(.semibold))
                         }
                         .accessibilityLabel("Text settings")
-
-                        Button {
-                            Haptics.tap()
-                            shelfNameDraft = ""
-                            isCreatingShelf = true
+                        Menu {
+                            Button("New Shelf", systemImage: "rectangle.stack.badge.plus") {
+                                shelfNameDraft = ""
+                                isCreatingShelf = true
+                            }
+                            if !shelves.isEmpty {
+                                Section("Add a Book to") {
+                                    ForEach(shelves) { shelf in
+                                        Button(shelf.name, systemImage: "book") {
+                                            shelfForAdding = shelf
+                                        }
+                                    }
+                                }
+                            }
                         } label: {
                             Image(systemName: "plus")
                                 .font(.title3.weight(.semibold))
                         }
-                        .accessibilityLabel("New shelf")
+                        .simultaneousGesture(TapGesture().onEnded { Haptics.tap() })
+                        .accessibilityLabel("Add")
+                        .accessibilityHint("A new shelf, or a book on one of your shelves")
                     }
                 }
                 // La vibrazione arriva dopo la chiusura dell'avviso, così non va persa.
@@ -142,8 +153,6 @@ struct BookcaseView: View {
                         ShelfView(
                             shelf: item.shelf,
                             books: item.books,
-                            showsAddButton: !isSearching,
-                            onAdd: { shelfForAdding = item.shelf },
                             zoomNamespace: bookZoom,
                             onSelect: { selectedBook = $0 },
                             onRename: {
