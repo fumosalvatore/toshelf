@@ -11,7 +11,7 @@ struct BookcaseView: View {
     @Query(sort: \Shelf.order) private var shelves: [Shelf]
     @Query private var allBooks: [SavedBook]
     @AppStorage("didCreateDefaultShelves") private var didCreateDefaultShelves = false
-    @AppStorage(AppFont.storageKey) private var hyperlegible = false
+    @AppStorage(AppFont.storageKey) private var appFont: AppFont = .system
     @State private var isShowingTextSettings = false
 
     @State private var searchText = ""
@@ -111,7 +111,7 @@ struct BookcaseView: View {
         }
         // Cambiando font si ricrea la barra di navigazione, che così prende
         // il nuovo titolo. Il foglio delle impostazioni sta fuori, e resta aperto.
-        .id(hyperlegible)
+        .id(appFont)
         .sheet(isPresented: $isShowingTextSettings) {
             TextSettingsView()
         }

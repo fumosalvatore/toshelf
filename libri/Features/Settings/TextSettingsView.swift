@@ -5,22 +5,31 @@ import SwiftUI
 /// L'anteprima mostra le lettere che si confondono più spesso, così si vede
 /// subito la differenza prima di cambiare.
 struct TextSettingsView: View {
-    @AppStorage(AppFont.storageKey) private var hyperlegible = false
+    @AppStorage(AppFont.storageKey) private var appFont: AppFont = .system
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    Toggle(isOn: hyperlegibleBinding) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("Atkinson Hyperlegible")
-                                .appFont(.body, weight: .semibold)
-                            Text("A typeface designed by the Braille Institute for readers with low vision.")
-                                .appFont(.subheadline)
-                                .foregroundStyle(.secondary)
+                    // Elenco con la spunta sulla scelta: VoiceOver legge "Selected".
+                    Picker("Typeface", selection: appFontBinding) {
+                        ForEach(AppFont.allCases) { font in
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(font.title)
+                                    .appFont(.body, weight: .semibold)
+                                Text(font.summary)
+                                    .appFont(.subheadline)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .tag(font)
                         }
                     }
+                    .pickerStyle(.inline)
+                    .labelsHidden()
+                } header: {
+                    Text("Typeface")
+                        .appFont(.footnote)
                 } footer: {
                     Text("Text keeps following the size you choose in Settings › Accessibility › Display & Text Size.")
                         .appFont(.footnote)
@@ -56,13 +65,13 @@ struct TextSettingsView: View {
     }
 
     /// Aggiorna anche la barra di navigazione (UIKit) prima di salvare la scelta.
-    private var hyperlegibleBinding: Binding<Bool> {
+    private var appFontBinding: Binding<AppFont> {
         Binding(
-            get: { hyperlegible },
+            get: { appFont },
             set: { newValue in
                 AppFont.applyToNavigationBars(newValue)
-                hyperlegible = newValue
-                // Il Toggle annuncia già "on/off" a VoiceOver: nessun annuncio in più.
+                appFont = newValue
+                // Il Picker annuncia già la scelta a VoiceOver: nessun annuncio in più.
                 Haptics.tap()
             }
         )
