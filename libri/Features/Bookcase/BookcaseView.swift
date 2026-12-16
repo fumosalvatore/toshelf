@@ -218,7 +218,12 @@ struct BookcaseView: View {
         didCreateDefaultShelves = true
         defer { modelContext.persist() }
 
-        let orphans = allBooks.filter { $0.shelf == nil }
+        // Toglie i libri di prova delle prime versioni (Eco, Calvino, Good Omens).
+        for book in allBooks where Book.legacySampleIDs.contains(book.sourceID) {
+            modelContext.delete(book)
+        }
+
+        let orphans = allBooks.filter { $0.shelf == nil && !$0.isDeleted }
         guard !orphans.isEmpty else { return }
         let target = firstShelf ?? {
             let shelf = Shelf(name: "To Read", order: 0)

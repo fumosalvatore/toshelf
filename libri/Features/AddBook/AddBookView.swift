@@ -22,7 +22,7 @@ struct AddBookView: View {
         searchText.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// Con meno di due lettere non si cerca: si mostrano i suggerimenti.
+    /// Con meno di due lettere non si cerca: si mostra un invito a cercare.
     private var isSearching: Bool { trimmedSearch.count >= 2 }
 
     var body: some View {
@@ -49,7 +49,11 @@ struct AddBookView: View {
     @ViewBuilder
     private var content: some View {
         if !isSearching {
-            resultsList(Book.catalog, header: "Suggestions")
+            ContentUnavailableView(
+                "Search Apple Books",
+                systemImage: "magnifyingglass",
+                description: Text("Type a title or an author.")
+            )
         } else {
             switch search {
             case .idle, .loading:
@@ -208,7 +212,7 @@ struct BookRow: View {
     }
 }
 
-/// Titolo, autori, pagine e ISBN. Usa solo stili di testo dinamici, così
+/// Titolo, autori e pagine. Usa solo stili di testo dinamici, così
 /// segue la dimensione scelta in Impostazioni.
 struct BookInfo: View {
     let book: Book
@@ -224,7 +228,7 @@ struct BookInfo: View {
                     .appFont(.subheadline)
                     .foregroundStyle(.secondary)
             }
-            let details = [book.pagesText, book.isbn.map { "ISBN \($0)" }].compactMap { $0 }
+            let details = [book.pagesText].compactMap { $0 }
             if !details.isEmpty {
                 Text(details.joined(separator: " · "))
                     .appFont(.footnote)
@@ -271,17 +275,17 @@ struct BookCover: View {
 
 #Preview("Rows") {
     List {
-        BookRow(book: Book.catalog[0], isSaved: false) {}
-        BookRow(book: Book.catalog[1], isSaved: true) {}
-        BookRow(book: Book.catalog[2], isSaved: false) {}
+        BookRow(book: PreviewData.books[0], isSaved: false) {}
+        BookRow(book: PreviewData.books[1], isSaved: true) {}
+        BookRow(book: PreviewData.books[2], isSaved: false) {}
     }
     .listStyle(.plain)
 }
 
 #Preview("Very large text") {
     List {
-        BookRow(book: Book.catalog[0], isSaved: false) {}
-        BookRow(book: Book.catalog[1], isSaved: true) {}
+        BookRow(book: PreviewData.books[0], isSaved: false) {}
+        BookRow(book: PreviewData.books[1], isSaved: true) {}
     }
     .listStyle(.plain)
     .environment(\.dynamicTypeSize, .accessibility3)

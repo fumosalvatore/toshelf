@@ -55,7 +55,7 @@ struct ShelfProvider: TimelineProvider {
                 authors: saved.book.authorsText,
                 coverImage: saved.coverImage,
                 coverData: saved.coverData,
-                colorIndex: Book.catalog.firstIndex { $0.id == saved.sourceID }
+                colorIndex: nil
             )
         }
         return ShelfEntry(date: .now, shelfName: shelf.name, books: books)
@@ -69,15 +69,22 @@ struct ShelfWidgetView: View {
 
     var body: some View {
         GeometryReader { geo in
-            // Copertine alte quanto il widget meno mensola e margini.
-            let coverHeight = min(geo.size.height - plankHeight - 24, 150)
-            let coverWidth = coverHeight * 0.66
-            // Un widget non scorre: si mostrano solo i libri che ci stanno.
-            let fitting = max(1, Int((geo.size.width - 16) / (coverWidth + 8)))
+            // Un widget non scorre: si mostrano al massimo 4 libri, grandi
+            // abbastanza da leggere il titolo sulla copertina.
+            let spacing: CGFloat = 8
+            let headerHeight: CGFloat = 34
+            let rowWidth = geo.size.width - 24
+            let maxHeight = min(geo.size.height - plankHeight - headerHeight - 6, 150)
+            let fitting = min(max(entry.books.count, 1), 4)
+            let widthForAll = (rowWidth - spacing * 3) / 4
+            let coverHeight = min(maxHeight, widthForAll / 0.66)
 
             VStack(spacing: 0) {
+                header
+                    .frame(height: headerHeight)
+                    .padding(.horizontal, 14)
                 Spacer(minLength: 0)
-                HStack(alignment: .bottom, spacing: 8) {
+                HStack(alignment: .bottom, spacing: spacing) {
                     ForEach(entry.books.prefix(fitting)) { book in
                         WidgetCover(book: book, height: coverHeight)
                     }
@@ -94,6 +101,18 @@ struct ShelfWidgetView: View {
         // VoiceOver: un solo elemento che legge scaffale e titoli.
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
+    }
+
+    /// Nome dello scaffale, in alto.
+    private var header: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(entry.shelfName ?? "No shelves yet")
+                .font(.headline)
+                .foregroundStyle(.primary)
+            Spacer(minLength: 0)
+        }
+        .lineLimit(1)
+        .padding(.top, 8)
     }
 
     private var accessibilityText: String {
