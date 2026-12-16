@@ -38,6 +38,7 @@ final class Shelf {
 final class SavedBook {
     /// Stessa chiave di `Book.libraryKey`: impedisce di salvare due volte lo stesso libro.
     @Attribute(.unique) var libraryKey: String
+    @Attribute(.externalStorage) var coverData: Data?
     var sourceID: String
     var title: String
     var authors: [String]
@@ -47,6 +48,8 @@ final class SavedBook {
     /// Nome dell'immagine della copertina in Assets.xcassets.
     var coverImage: String?
     var dateAdded: Date
+    var coverURL: URL?
+    var storeURL: URL?
     /// Lo scaffale su cui sta il libro.
     var shelf: Shelf?
 
@@ -60,6 +63,8 @@ final class SavedBook {
         self.pageCount = book.pageCount
         self.coverImage = book.coverImage
         self.dateAdded = dateAdded
+        self.coverURL = book.coverURL
+        self.storeURL = book.storeURL
     }
 
     /// Torna al modello di dominio, per riusare le stesse view e le stesse etichette.
@@ -71,7 +76,9 @@ final class SavedBook {
             isbn13: isbn13,
             isbn10: isbn10,
             pageCount: pageCount,
-            coverImage: coverImage
+            coverImage: coverImage,
+            coverURL: coverURL,
+            storeURL: storeURL
         )
     }
 }

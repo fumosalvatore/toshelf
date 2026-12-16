@@ -281,8 +281,6 @@ struct BookcaseView: View {
     }
 }
 
-// Per vedere la variante ad alto contrasto: nel Canvas apri "Device Settings"
-// (icona sotto l'anteprima) e attiva "Increased Contrast".
 #Preview("Library") {
     BookcaseView()
         .modelContainer(PreviewData.container)

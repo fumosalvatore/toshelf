@@ -14,6 +14,7 @@ struct WidgetBook: Identifiable {
     let title: String
     let authors: String?
     let coverImage: String?
+    let coverData:Data?
     let colorIndex: Int?
 }
 
@@ -53,6 +54,7 @@ struct ShelfProvider: TimelineProvider {
                 title: saved.title,
                 authors: saved.book.authorsText,
                 coverImage: saved.coverImage,
+                coverData: saved.coverData,
                 colorIndex: Book.catalog.firstIndex { $0.id == saved.sourceID }
             )
         }
@@ -122,7 +124,15 @@ struct WidgetCover: View {
     /// Copertina rimpicciolita: i widget hanno circa 30 MB di memoria e
     /// un'immagine troppo grande li lascia vuoti.
     private var thumbnail: UIImage? {
-        guard let name = book.coverImage, let image = UIImage(named: name) else { return nil }
+        // Prima la copertina scaricata da Apple Books, poi quella negli asset.
+        let image: UIImage
+        if let data = book.coverData, let saved = UIImage(data: data) {
+            image = saved
+        } else if let name = book.coverImage, let asset = UIImage(named: name) {
+            image = asset
+        } else {
+            return nil // nessuna immagine: il widget disegna la copertina
+        }
         let scale = (height * 3) / image.size.height
         return image.preparingThumbnail(of: CGSize(width: image.size.width * scale,
                                                     height: image.size.height * scale))
