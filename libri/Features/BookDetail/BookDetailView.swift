@@ -50,7 +50,7 @@ struct BookDetailView: View {
     }
 
     private var cover: some View {
-        CoverImage(name: book.coverImage, contentMode: .fit) {
+        CoverImage(name: book.coverImage, contentMode: .fit, data: book.coverData, url: book.coverURL) {
             // La stessa copertina disegnata dello scaffale, in grande: così
             // lo zoom passa da una all'altra senza cambiare colore.
             DrawnCover(

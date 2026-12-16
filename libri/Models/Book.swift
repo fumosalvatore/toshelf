@@ -15,6 +15,8 @@ nonisolated struct Book: Identifiable, Hashable, Sendable {
     let pageCount: Int?
     /// Nome dell'immagine della copertina in Assets.xcassets.
     let coverImage: String?
+    let coverURL: URL?
+    let storeURL: URL?
 
     init(
         id: String,
@@ -23,7 +25,9 @@ nonisolated struct Book: Identifiable, Hashable, Sendable {
         isbn13: String? = nil,
         isbn10: String? = nil,
         pageCount: Int? = nil,
-        coverImage: String? = nil
+        coverImage: String? = nil,
+        coverURL: URL? = nil,
+        storeURL: URL? = nil
     ) {
         self.id = id
         self.title = title
@@ -32,6 +36,8 @@ nonisolated struct Book: Identifiable, Hashable, Sendable {
         self.isbn10 = isbn10
         self.pageCount = pageCount
         self.coverImage = coverImage
+        self.coverURL = coverURL
+        self.storeURL = storeURL
     }
 
     /// Chiave usata per evitare doppioni nella libreria.

@@ -163,7 +163,7 @@ struct CoverTile: View {
             Haptics.tap()
             action()
         } label: {
-            CoverImage(name: book.coverImage) {
+            CoverImage(name: book.coverImage, data: book.coverData, url: book.coverURL) {
                 DrawnCover(
                     title: book.title,
                     authors: book.book.authorsText,

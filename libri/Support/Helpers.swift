@@ -117,13 +117,32 @@ extension View {
 struct CoverImage<Placeholder: View>: View {
     let name: String?
     var contentMode: ContentMode = .fill
+    var data: Data? = nil
+    var url: URL? = nil
     @ViewBuilder let placeholder: () -> Placeholder
-
+    
     var body: some View {
-        if let name, let image = UIImage(named: name) {
+        if let data, let image = UIImage(data: data) {
+            // 1. Copertina già scaricata e salvata
             Image(uiImage: image)
                 .resizable()
                 .aspectRatio(contentMode: contentMode)
+        } else if let name, let image = UIImage(named: name) {
+            // 2. Immagine negli asset
+            Image(uiImage: image)
+                .resizable()
+                .aspectRatio(contentMode: contentMode)
+        } else if let url {
+            // 3. Copertina online: mentre arriva si vede il segnaposto
+            AsyncImage(url: url) { phase in
+                if let image = phase.image {
+                    image
+                        .resizable()
+                        .aspectRatio(contentMode: contentMode)
+                } else {
+                    placeholder()
+                }
+            }
         } else {
             placeholder()
         }

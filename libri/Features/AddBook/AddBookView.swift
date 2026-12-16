@@ -1,9 +1,6 @@
 import SwiftData
 import SwiftUI
 
-/// Pannello che si apre dal menu + della libreria: mostra i libri del catalogo
-/// e aggiunge quello scelto allo scaffale con un tocco. Resta aperto, così si
-/// possono aggiungere più libri di seguito; "Fine" lo chiude.
 struct AddBookView: View {
     let shelf: Shelf
 
@@ -11,14 +8,22 @@ struct AddBookView: View {
     @Environment(\.dismiss) private var dismiss
     @Query private var savedBooks: [SavedBook]
     @State private var searchText = ""
+    @State private var search: SearchState = .idle
+
+    /// Le situazioni in cui può trovarsi la ricerca su Apple Books.
+    enum SearchState {
+        case idle                // non sta cercando
+        case loading             // aspetta la risposta di Apple
+        case results([Book])     // risposta arrivata
+        case failed              // qualcosa è andato storto
+    }
 
     private var trimmedSearch: String {
         searchText.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private var visibleBooks: [Book] {
-        trimmedSearch.isEmpty ? Book.catalog : Book.catalog.filter { $0.matches(trimmedSearch) }
-    }
+    /// Con meno di due lettere non si cerca: si mostrano i suggerimenti.
+    private var isSearching: Bool { trimmedSearch.count >= 2 }
 
     var body: some View {
         NavigationStack {
@@ -28,10 +33,10 @@ struct AddBookView: View {
                 .searchable(
                     text: $searchText,
                     placement: .navigationBarDrawer(displayMode: .always),
-                    prompt: Text("Title, author or ISBN")
+                    prompt: Text("Search Apple Books")
                 )
                 .autocorrectionDisabled()
-                .task(id: trimmedSearch) { await announceResults() }
+                .task(id: trimmedSearch) { await runSearch() }
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Done") { dismiss() }
@@ -43,21 +48,29 @@ struct AddBookView: View {
 
     @ViewBuilder
     private var content: some View {
-        let books = visibleBooks
-        if Book.catalog.isEmpty {
-            ContentUnavailableView(
-                "Empty Catalog",
-                systemImage: "books.vertical",
-                description: Text("There are no books to add yet.")
-            )
-        } else if books.isEmpty {
-            ContentUnavailableView.search(text: trimmedSearch)
+        if !isSearching {
+            resultsList(Book.catalog, header: "Suggestions")
         } else {
-            resultsList(books)
+            switch search {
+            case .idle, .loading:
+                ProgressView("Searching Apple Books…")
+                    .appFont(.body)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            case .results(let books) where books.isEmpty:
+                ContentUnavailableView.search(text: trimmedSearch)
+            case .results(let books):
+                resultsList(books, header: books.count == 1 ? "1 book" : "\(books.count) books")
+            case .failed:
+                ContentUnavailableView(
+                    "Search Unavailable",
+                    systemImage: "wifi.exclamationmark",
+                    description: Text("Check your connection, then try again.")
+                )
+            }
         }
     }
 
-    private func resultsList(_ books: [Book]) -> some View {
+    private func resultsList(_ books: [Book], header: String) -> some View {
         let savedByKey = Dictionary(
             savedBooks.map { ($0.libraryKey, $0) },
             uniquingKeysWith: { first, _ in first }
@@ -70,7 +83,7 @@ struct AddBookView: View {
                     }
                 }
             } header: {
-                Text(books.count == 1 ? "1 book" : "\(books.count) books")
+                Text(header)
                     .appFont(.headline)
                     .accessibilityAddTraits(.isHeader)
             }
@@ -78,18 +91,32 @@ struct AddBookView: View {
         .listStyle(.plain)
     }
 
-    /// Dice a VoiceOver quanti libri corrispondono, quando smetti di scrivere.
-    private func announceResults() async {
-        guard !trimmedSearch.isEmpty else { return }
-        do {
-            try await Task.sleep(for: .milliseconds(700))
-        } catch {
+    /// Aspetta che l'utente smetta di scrivere, poi cerca su Apple Books e
+    /// dice a VoiceOver come è andata. Se il testo cambia nel frattempo,
+    /// `.task(id:)` annulla questa ricerca e ne avvia una nuova.
+    private func runSearch() async {
+        guard isSearching else {
+            search = .idle
             return
         }
-        let count = visibleBooks.count
-        Announcer.announce(count == 0
-                           ? "No books found"
-                           : (count == 1 ? "1 book found" : "\(count) books found"))
+        search = .loading
+        do {
+            try await Task.sleep(for: .milliseconds(500))
+        } catch {
+            return // il testo è cambiato: ci pensa la ricerca nuova
+        }
+        do {
+            let books = try await AppleBooksService.search(text: trimmedSearch)
+            search = .results(books)
+            Announcer.announce(books.isEmpty
+                               ? "No books found"
+                               : (books.count == 1 ? "1 book found" : "\(books.count) books found"))
+        } catch {
+            // Annullata perché l'utente ha scritto ancora: nessun errore da mostrare.
+            guard !Task.isCancelled else { return }
+            search = .failed
+            Announcer.announce("Search unavailable. Check your connection, then try again.")
+        }
     }
 
     private func add(_ book: Book, existing: SavedBook?) {
@@ -105,6 +132,19 @@ struct AddBookView: View {
         modelContext.persist()
         Haptics.success()
         Announcer.announce("\(book.title) added to \(shelf.name)", priority: .high)
+        saveCover(of: saved)
+    }
+
+    /// Scarica la copertina una volta sola e la salva con il libro: così lo
+    /// scaffale (e il widget) la mostrano anche offline.
+    private func saveCover(of saved: SavedBook) {
+        guard saved.coverData == nil, let url = saved.coverURL else { return }
+        Task {
+            guard let (data, _) = try? await URLSession.shared.data(from: url),
+                  !saved.isDeleted else { return }
+            saved.coverData = data
+            modelContext.persist()
+        }
     }
 }
 
@@ -134,7 +174,7 @@ struct BookRow: View {
                 : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
 
             layout {
-                BookCover(imageName: book.coverImage)
+                BookCover(imageName: book.coverImage, url: book.coverURL)
                 BookInfo(book: book)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 status
@@ -198,6 +238,8 @@ struct BookInfo: View {
 /// nell'etichetta della riga.
 struct BookCover: View {
     let imageName: String?
+    /// Copertina online (libri trovati su Apple Books).
+    var url: URL? = nil
 
     /// Cresce con la dimensione del testo, ma con un limite.
     @ScaledMetric(relativeTo: .body) private var scaledWidth: CGFloat = 50
@@ -206,7 +248,7 @@ struct BookCover: View {
     private var width: CGFloat { min(scaledWidth, 110) }
 
     var body: some View {
-        CoverImage(name: imageName) {
+        CoverImage(name: imageName, url: url) {
             ZStack {
                 Rectangle().fill(.quaternary)
                 Image(systemName: "book.closed")
