@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import WidgetKit
 
 /// Uno scaffale della libreria, con un nome scelto dall'utente
 /// ("Da leggere", "Letti", "Gialli"…).
@@ -83,6 +84,8 @@ extension ModelContext {
     func persist() {
         do {
             try save()
+            // Il widget mostra subito lo scaffale aggiornato.
+            WidgetCenter.shared.reloadAllTimelines()
         } catch {
             print("Save failed: \(error)")
         }
