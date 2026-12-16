@@ -11,12 +11,54 @@
     ],
   },
   "files": [
-    { "kind": "folder", "path": "libri", "target-membership": [ "libri" ] },
+    { "path": "ShelfWidgetExtension.entitlements" },
     {
+      "kind": "folder",
+      "path": "libri",
+      "target-membership": [
+        "libri",
+      ],
+      "membership-exceptions": [
+        {
+          "target": "ShelfWidgetExtension",
+          "inclusions": [
+            "Assets.xcassets",
+            "Features/Bookcase/CoverViews.swift",
+            "Models/Book.swift",
+            "Models/Catalog.swift",
+            "Models/Library.swift",
+            "Models/SharedStore.swift",
+            "Support/AppFont.swift",
+          ],
+        },
+      ],
+    }, {
+      "kind": "folder",
+      "path": "ShelfWidget",
+      "target-membership": [
+        "ShelfWidgetExtension",
+      ],
+      "membership-exceptions": [
+        {
+          "target": "ShelfWidgetExtension",
+          "exclusions": [
+            "Info.plist",
+          ],
+        },
+      ],
+    }, {
+      "kind": "group",
+      "name": "Frameworks",
+      "children": [
+        { "path": "<SDK>/System/Library/Frameworks/WidgetKit.framework", "target-membership": [ "ShelfWidgetExtension/frameworks" ] },
+        { "path": "<SDK>/System/Library/Frameworks/SwiftUI.framework", "target-membership": [ "ShelfWidgetExtension/frameworks" ] },
+      ],
+    }, {
       "kind": "group",
       "name": "Products",
       "children": [
         { "path": "<PRODUCTS>/libri.app", "id": "000000000000000000000120", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/ShelfWidgetExtension.appex", "id": "8B0D994F30D20033005E8C42", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "libri/copy/Embed Foundation Extensions", "header-preservation": "remove-on-copy" } ] },
       ],
     },
   ],
@@ -26,14 +68,23 @@
       "id": "000000000000000100000000",
       "product": "Products/libri.app",
       "product-type": "application",
+      "dependencies": [
+        "ShelfWidgetExtension",
+      ],
       "build-phases": [
         "compile-sources",
         "frameworks",
         "resources",
+        {
+          "kind": "copy",
+          "name": "Embed Foundation Extensions",
+          "bundle-base-path": "plugins-directory",
+        },
       ],
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
         "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
+        "CODE_SIGN_ENTITLEMENTS": "libri/libri.entitlements",
         "CODE_SIGN_STYLE": "Automatic",
         "CURRENT_PROJECT_VERSION": "1",
         "DEVELOPMENT_TEAM": "BT86AJU7CP",
@@ -68,6 +119,47 @@
         "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
         "SWIFT_VERSION": "5.0",
         "TARGETED_DEVICE_FAMILY": "1",
+      },
+    }, {
+      "name": "ShelfWidgetExtension",
+      "id": "8B0D994E30D20033005E8C42",
+      "product": "Products/ShelfWidgetExtension.appex",
+      "product-type": "app-extension",
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "build-settings": {
+        "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
+        "ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME": "WidgetBackground",
+        "CODE_SIGN_ENTITLEMENTS": "ShelfWidgetExtension.entitlements",
+        "CODE_SIGN_STYLE": "Automatic",
+        "CURRENT_PROJECT_VERSION": "1",
+        "DEVELOPMENT_TEAM": "BT86AJU7CP",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "ShelfWidget/Info.plist",
+        "INFOPLIST_KEY_CFBundleDisplayName": "ShelfWidget",
+        "INFOPLIST_KEY_NSHumanReadableCopyright": "",
+        "IPHONEOS_DEPLOYMENT_TARGET": "17.6",
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "$(inherited)",
+          "@executable_path/Frameworks",
+          "@executable_path/../../Frameworks",
+        ],
+        "MARKETING_VERSION": "1.0",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.salvatorefumo.libri.widgets",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "REGISTER_APP_GROUPS": "YES",
+        "SDKROOT": "iphoneos",
+        "SKIP_INSTALL": "YES",
+        "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
+        "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
+        "SWIFT_EMIT_LOC_STRINGS": "YES",
+        "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
+        "SWIFT_VERSION": "5.0",
+        "TARGETED_DEVICE_FAMILY": "1,2",
+        "VALIDATE_PRODUCT[config=Release]": "YES",
       },
     },
   ],
@@ -143,5 +235,5 @@
     "XROS_DEPLOYMENT_TARGET": "27.2",
   },
   "last-upgrade": "27.2",
-  "last-swift-update": "27.0",
+  "last-swift-update": "27.3",
 }
