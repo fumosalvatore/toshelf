@@ -167,7 +167,7 @@ struct CoverTile: View {
                 DrawnCover(
                     title: book.title,
                     authors: book.book.authorsText,
-                    colorIndex: Book.catalog.firstIndex { $0.id == book.sourceID },
+                    colorIndex: nil,
                     height: height
                 )
             }

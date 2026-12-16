@@ -30,6 +30,7 @@ struct BookDetailView: View {
                     cover
                     texts
                     shelfPicker
+                    appleBooksButton
                     removeButton
                 }
                 .padding(24)
@@ -56,7 +57,7 @@ struct BookDetailView: View {
             DrawnCover(
                 title: book.title,
                 authors: book.book.authorsText,
-                colorIndex: Book.catalog.firstIndex { $0.id == book.sourceID },
+                colorIndex: nil,
                 height: 340 / 0.66
             )
             .aspectRatio(0.66, contentMode: .fit)
@@ -95,6 +96,22 @@ struct BookDetailView: View {
         .multilineTextAlignment(.center)
         .foregroundStyle(.primary)
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Apre il libro nell'app Libri (Apple Books). C'è solo per i libri
+    /// trovati con la ricerca, che hanno il collegamento allo store.
+    @ViewBuilder
+    private var appleBooksButton: some View {
+        if let url = book.storeURL {
+            Link(destination: url) {
+                Label("Open in Apple Books", systemImage: "book")
+                    .appFont(.title3, weight: .semibold)
+                    .frame(maxWidth: .infinity, minHeight: 56)
+            }
+            .glassButton(prominent: true)
+            .simultaneousGesture(TapGesture().onEnded { Haptics.tap() })
+            .accessibilityHint("Opens the book in the Books app")
+        }
     }
 
     private var shelfPicker: some View {
