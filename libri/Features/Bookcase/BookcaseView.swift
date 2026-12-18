@@ -63,6 +63,9 @@ struct BookcaseView: View {
                                 shelfNameDraft = ""
                                 isCreatingShelf = true
                             }
+                            // Il contenuto del menu compare quando il menu si apre:
+                            // è lì che parte il colpetto (un tap sul Menu non arriva).
+                            .onAppear { Haptics.tap() }
                             if !shelves.isEmpty {
                                 Section("Add a Book to") {
                                     ForEach(shelves) { shelf in
@@ -76,7 +79,6 @@ struct BookcaseView: View {
                             Image(systemName: "plus")
                                 .font(.title3.weight(.semibold))
                         }
-                        .simultaneousGesture(TapGesture().onEnded { Haptics.tap() })
                         .accessibilityLabel("Add")
                         .accessibilityHint("A new shelf, or a book on one of your shelves")
                     }

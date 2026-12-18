@@ -40,8 +40,14 @@ enum Haptics {
 
     /// Tocco su una copertina: un colpetto leggero mentre si apre la scheda.
     static func tap() {
+        // Un menu può chiedere il colpetto due volte mentre si apre: ne basta uno.
+        let now = Date.now
+        guard now.timeIntervalSince(lastTap) > 0.2 else { return }
+        lastTap = now
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
     }
+
+    @MainActor private static var lastTap = Date.distantPast
 
     /// Libro rimosso dalla libreria.
     static func impact() {
