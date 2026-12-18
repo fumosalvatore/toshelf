@@ -126,6 +126,8 @@ private struct ShelfHeader: View {
                     Haptics.tap()
                     onRename()
                 }
+                // Colpetto all'apertura del menu (un tap sul Menu non arriva).
+                .onAppear { Haptics.tap() }
                 Button("Delete Shelf", systemImage: "trash", role: .destructive) {
                     Haptics.warning()
                     onDelete()
@@ -138,8 +140,6 @@ private struct ShelfHeader: View {
                     .background(Color(.systemGray5), in: .circle)
             }
             .tint(Color(.secondaryLabel))
-            // Il Menu non ha un'azione al tocco: il colpetto arriva da un tap simultaneo.
-            .simultaneousGesture(TapGesture().onEnded { Haptics.tap() })
             .accessibilityLabel("\(name) shelf options")
         }
         .padding(.horizontal, 20)
