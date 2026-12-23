@@ -13,7 +13,7 @@ Your shelves, the books you add, their covers and your typeface choice are store
 ## What is sent to Apple
 
 - When you search for a book, the text you type is sent to Apple's iTunes Search API to find results.
-- Book covers are downloaded from Apple's servers.
+- Book covers are downloaded from Apple's servers. If a cover is missing, the app sends Apple the book's Apple Books identifier to find it.
 - If you tap "Open in Apple Books", the book's page opens in Apple's service.
 
 As with any internet connection, Apple receives technical information such as your IP address. Apple handles this data under the [Apple Privacy Policy](https://www.apple.com/legal/privacy/). The developer cannot see your searches.
@@ -45,7 +45,7 @@ Gli scaffali, i libri che aggiungi, le copertine e il font scelto sono salvati s
 ## Cosa viene inviato ad Apple
 
 - Quando cerchi un libro, il testo che scrivi viene inviato alla iTunes Search API di Apple per trovare i risultati.
-- Le copertine vengono scaricate dai server di Apple.
+- Le copertine vengono scaricate dai server di Apple. Se una copertina manca, l'app invia ad Apple l'identificativo Apple Books del libro per trovarla.
 - Se tocchi "Open in Apple Books", la pagina del libro si apre nel servizio di Apple.
 
 Come per ogni connessione a internet, Apple riceve informazioni tecniche come l'indirizzo IP. Apple tratta questi dati secondo la propria [informativa sulla privacy](https://www.apple.com/it/legal/privacy/). Lo sviluppatore non può vedere le tue ricerche.

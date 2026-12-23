@@ -54,6 +54,26 @@ struct DrawnCover: View {
         return Self.palettes[abs(seed % Self.palettes.count)]
     }
 
+    /// Dimensione del titolo: parte dal 13% dell'altezza e scende finché la
+    /// parola più lunga sta su una riga. SwiftUI da solo la spezzerebbe
+    /// ("Prejudic-e"), perché `minimumScaleFactor` guarda solo l'altezza.
+    private var titleSize: CGFloat {
+        let size = height * 0.13
+        // Larghezza della copertina meno i margini, con un po' di tolleranza.
+        let available = (height * 0.66 - 16) * 0.95
+        let font: UIFont = if let name = AppFont.current.fontName(weight: .regular, style: nil),
+                              let custom = UIFont(name: name, size: size) {
+            custom
+        } else {
+            UIFont(descriptor: UIFont.systemFont(ofSize: size).fontDescriptor.withDesign(.serif)
+                   ?? UIFont.systemFont(ofSize: size).fontDescriptor, size: size)
+        }
+        let widest = title.split(whereSeparator: \.isWhitespace)
+            .map { (String($0) as NSString).size(withAttributes: [.font: font]).width }
+            .max() ?? 0
+        return widest > available ? size * available / widest : size
+    }
+
     var body: some View {
         ZStack {
             Color(hex: palette.background)
@@ -66,7 +86,7 @@ struct DrawnCover: View {
             VStack(spacing: 4) {
                 Spacer(minLength: 0)
                 Text(title)
-                    .appFont(size: height * 0.13, weight: .regular, design: .serif)
+                    .appFont(size: titleSize, weight: .regular, design: .serif)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.6)
                 Spacer(minLength: 0)
