@@ -19,7 +19,7 @@ Realizzata per la Challenge di dicembre 2026, con l'obiettivo di imparare a prog
 |---|---|
 | **Contrasto** | Testi e copertine disegnate con contrasto di almeno 7:1. Con *Aumenta contrasto* gli scaffali passano a una variante ad alto contrasto con bordi netti. |
 | **Dynamic Type** | Tutto il testo segue la dimensione scelta in Impostazioni; anche copertine e pulsanti crescono con il testo. |
-| **Font leggibile** | Dal pulsante *Text settings* si sceglie il font di tutta l'app: quello di sistema, **Atkinson Hyperlegible** (Braille Institute, per chi vede poco: lettere simili come I l 1, O 0, b d p q hanno forme ben distinte), **Lexend** (lettere larghe e spaziate, per una lettura più fluida) oppure **OpenDyslexic** (per la dislessia: il fondo pesante delle lettere aiuta a non capovolgerle). |
+| **Font leggibile** | Dal pulsante *Settings* si sceglie il font di tutta l'app: quello di sistema, **Atkinson Hyperlegible** (Braille Institute, per chi vede poco: lettere simili come I l 1, O 0, b d p q hanno forme ben distinte), **Lexend** (lettere larghe e spaziate, per una lettura più fluida) oppure **OpenDyslexic** (per la dislessia: il fondo pesante delle lettere aiuta a non capovolgerle). |
 | **VoiceOver** | Ogni libro è un solo elemento ("Titolo, by Autore, 503 pages"), i nomi degli scaffali sono intestazioni, e aggiunte, rimozioni e risultati della ricerca vengono annunciati. |
 | **Feedback aptico** | Vibrazioni diverse per aggiunta, libro già presente, creazione di uno scaffale ed eliminazione. |
 | **Riduci movimento** | Con l'opzione attiva l'effetto Dock resta fermo e lo zoom diventa una dissolvenza. |

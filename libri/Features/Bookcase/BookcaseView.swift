@@ -57,7 +57,7 @@ struct BookcaseView: View {
                             Image(systemName: "textformat.alt")
                                 .font(.title3.weight(.semibold))
                         }
-                        .accessibilityLabel("Text settings")
+                        .accessibilityLabel("Settings")
                         Menu {
                             Button("New Shelf", systemImage: "rectangle.stack.badge.plus") {
                                 shelfNameDraft = ""
