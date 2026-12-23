@@ -85,7 +85,10 @@ struct BookcaseView: View {
                 }
                 // La vibrazione arriva dopo la chiusura dell'avviso, così non va persa.
                 .sensoryFeedback(.success, trigger: createdShelvesCount)
-                .task { prepareShelves() }
+                .task {
+                    prepareShelves()
+                    await CoverDownloader.recoverMissing(in: modelContext)
+                }
                 .task(id: trimmedSearch) { await announceSearchResults() }
                 .sheet(item: $shelfForAdding) { shelf in
                     AddBookView(shelf: shelf)

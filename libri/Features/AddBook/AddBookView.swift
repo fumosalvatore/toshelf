@@ -136,19 +136,7 @@ struct AddBookView: View {
         modelContext.persist()
         Haptics.success()
         Announcer.announce("\(book.title) added to \(shelf.name)", priority: .high)
-        saveCover(of: saved)
-    }
-
-    /// Scarica la copertina una volta sola e la salva con il libro: così lo
-    /// scaffale (e il widget) la mostrano anche offline.
-    private func saveCover(of saved: SavedBook) {
-        guard saved.coverData == nil, let url = saved.coverURL else { return }
-        Task {
-            guard let (data, _) = try? await URLSession.shared.data(from: url),
-                  !saved.isDeleted else { return }
-            saved.coverData = data
-            modelContext.persist()
-        }
+        Task { await CoverDownloader.download(for: saved, in: modelContext) }
     }
 }
 
